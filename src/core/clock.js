@@ -42,6 +42,7 @@ export function rollWeather(day, season, year) {
 // Map-specific weather tweaks (the highlands are often foggy)
 export function effectiveWeather(state, mapId) {
   const w = state.weather;
+  if (state.quests?.m6b?.state === 'active' && (mapId === 'tidehaven' || mapId === 'home')) return 'storm';
   if (mapId === 'home') return w;
   if (mapId === 'highlands' && (w === 'sunny' || w === 'cloudy') && rng(state.time.day * 31 + 7)() < 0.55) return 'fog';
   if (mapId === 'coast' && w === 'fog') return 'cloudy';

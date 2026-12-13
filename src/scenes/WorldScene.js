@@ -5,15 +5,17 @@ import { Input } from '../core/input.js';
 import { renderMap, TILE, objPixel } from '../systems/mapRenderer.js';
 import { MAP_INFO } from '../data/maps.js';
 import { OBJ } from '../art/objects.js';
-import { WATER_TILES } from '../art/tiles.js';
+import { WATER_TILES, T } from '../art/tiles.js';
 import { Atmosphere } from '../systems/atmosphere.js';
 import { NpcController, npcLocation } from '../systems/npcController.js';
 import { FishingController } from '../systems/fishingController.js';
-import { period, isNight, END_MIN, GAME_MIN_PER_SEC, effectiveWeather } from '../core/clock.js';
+import { period, isNight, END_MIN, GAME_MIN_PER_SEC, effectiveWeather, rollWeather, clockText } from '../core/clock.js';
 import { NPCS, HEART_EVENTS } from '../data/npcs.js';
 import { DIALOGS, SECRETS, LETTERS, QUEST_BY_ID } from '../data/quests.js';
 import { FISH_BY_ID, RARITY } from '../data/fish.js';
-import { FURNITURE, HOME_LEVELS } from '../data/items.js';
+import { FURNITURE, HOME_LEVELS, BOOKS } from '../data/items.js';
+import { buildCharacterSheet, portraitURL, playerLook } from '../art/characters.js';
+import { SEASONS } from '../art/palettes.js';
 import { talkTarget, deliverTarget, completeTalk, offerFor, startQuest, currentObjective, isActive, evaluate } from '../systems/quests.js';
 import { Panels } from '../ui/panels.js';
 
@@ -27,6 +29,8 @@ export class WorldScene extends Phaser.Scene {
   create() {
     const S = G.state, data = this.initData;
     G.world = this;
+    this.transitioning = false; this.lighthouse = null; this.tankFish = null; this.slotMarks = null; this.critters = [];
+    this.lastTileKey = ''; this.areaT = 0; this.curArea = null;
     this.mapId = data.map || S.map || 'tidehaven';
     S.map = this.mapId;
     if (this.mapId !== 'home' && !S.visited.includes(this.mapId)) { S.visited.push(this.mapId); bus.emit('visit'); }
@@ -60,10 +64,13 @@ export class WorldScene extends Phaser.Scene {
 
     this.atmo = new Atmosphere(this, this.R, this.mapId);
     this.atmo.playerLight = this.player;
-    if (this.mapId === 'home') this.buildHome();
+    if (this.mapId === 'home') { this.buildHome(); this.applyLamp(); }
     this.npcs = new NpcController(this, this.m);
     this.npcs.refresh(true);
     this.fishing = new FishingController(this);
+    this.spawnCritters();
+    this.foliage = {};
+    for (const sp of this.R.sprites) { const t = sp.obData.type; if (t === 'tallgrass' || t === 'flowers' || t === 'reeds') this.foliage[sp.obData.x + ',' + sp.obData.y] = sp; }
     this.period = period(S.time.min);
     this.atmo.setWeather(effectiveWeather(S, this.mapId));
     this.atmo.setAmbientParticles();
@@ -91,7 +98,7 @@ export class WorldScene extends Phaser.Scene {
   // ------------- camera & helpers -------------
   fitCamera() {
     const cam = this.cameras.main, W = this.scale.width, H = this.scale.height;
-    const z = Math.max(2, Math.round(Math.min(W / (16 * 21), H / (16 * 12))));
+    const z = Math.max(2, Math.round(Math.min(W / (16 * 25), H / (16 * 14.5))));
     cam.setZoom(z);
     const mw = this.m.w * TILE, mh = this.m.h * TILE;
     if (mw * z < W || mh * z < H) {
@@ -145,6 +152,60 @@ export class WorldScene extends Phaser.Scene {
     if (!blocking) this.handleActions();
     else G.ui.prompt(null);
     this.updateHomeFish(dt);
+    this.updateCritters(blocking ? 0 : dt);
+    this.areaT -= dt;
+    if (this.areaT <= 0) { this.areaT = 400; this.updateArea(); }
+  }
+  updateArea() {
+    const [tx, ty] = this.playerTile();
+    const a = (this.m.areas || []).find((r) => tx >= r.x && ty >= r.y && tx < r.x + r.w && ty < r.y + r.h);
+    const name = a ? a.name : null;
+    if (name !== this.curArea) { this.curArea = name; G.ui.setArea(MAP_INFO[this.mapId].name, name); }
+    G.ui.updateMinimap?.();
+  }
+  // ------------- critters -------------
+  spawnCritters() {
+    this.critters = [];
+    for (const c of this.m.critters || []) {
+      const key = 'obj_' + c.type;
+      if (!this.textures.exists(key)) continue;
+      const spr = this.add.sprite(c.x * 16 + 8, c.y * 16 + 14, key, 0).setOrigin(0.5, 1).setDepth(c.y * 16 + 14);
+      if (c.color) spr.setTint(Phaser.Display.Color.HexStringToColor(c.color).color);
+      const ak = 'a_' + key;
+      if (this.anims.exists(ak)) spr.play({ key: ak, startFrame: Math.floor(Math.random() * 2) });
+      this.critters.push({ ...c, spr, hx: c.x, hy: c.y, tx: c.x, ty: c.y, wait: 1000 + Math.random() * 3000, moving: false, flying: false });
+    }
+  }
+  updateCritters(dt) {
+    if (!dt) return;
+    const p = this.player;
+    for (const c of this.critters) {
+      if (c.flying) continue;
+      if (c.type === 'gull' && Math.hypot(c.spr.x - p.x, c.spr.y - p.y) < 30) {
+        c.flying = true; c.spr.stop(); c.spr.setFrame(1);
+        G.audio.sfx('gull', { vol: 0.5 });
+        this.tweens.add({ targets: c.spr, x: c.spr.x + (Math.random() < 0.5 ? -120 : 120), y: c.spr.y - 140, alpha: 0, duration: 1600, onComplete: () => {
+          this.time.delayedCall(9000, () => { if (!c.spr.active) return; c.spr.setPosition(c.hx * 16 + 8, c.hy * 16 + 14).setAlpha(1); c.spr.setFrame(0); c.flying = false; });
+        } });
+        continue;
+      }
+      if (c.moving) continue;
+      c.wait -= dt;
+      if (c.wait > 0) continue;
+      c.wait = 1500 + Math.random() * 4000;
+      const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+      const [dx, dy] = dirs[Math.floor(Math.random() * 4)];
+      const nx = c.tx + dx, ny = c.ty + dy;
+      if (Math.abs(nx - c.hx) > 3 || Math.abs(ny - c.hy) > 3 || this.tileBlocked(nx, ny) || this.waterAt(nx, ny)) continue;
+      c.moving = true; c.tx = nx; c.ty = ny;
+      if (dx) c.spr.setFlipX(dx < 0);
+      this.tweens.add({ targets: c.spr, x: nx * 16 + 8, y: ny * 16 + 14, duration: c.type === 'chicken' ? 500 : 900, onUpdate: () => c.spr.setDepth(c.spr.y), onComplete: () => { c.moving = false; } });
+    }
+  }
+  critterNear(px, py) {
+    let best = null, bd = 16;
+    for (const c of this.critters) { if (c.flying) continue; const d = Math.hypot(c.spr.x - px, c.spr.y - 6 - py); if (d < bd) { bd = d; best = c; } }
+    return best;
   }
   idle() { this.player.play(`player_idle_${this.facing}`, true); }
   handleMovement(dt) {
@@ -161,9 +222,30 @@ export class WorldScene extends Phaser.Scene {
     if (this.stepT <= 0) {
       this.stepT = run ? 220 : 340;
       if (run) this.dust.emitParticleAt(p.x, p.y - 1, 2);
-      G.audio.sfx('step', { vol: 0.12, rate: 0.8 + Math.random() * 0.4 });
+      G.audio.sfx(this.surfaceSfx(), { vol: run ? 0.3 : 0.22, rate: 0.85 + Math.random() * 0.3 });
+    }
+    const [tx, ty] = this.playerTile(), key = tx + ',' + ty;
+    if (key !== this.lastTileKey) {
+      this.lastTileKey = key;
+      const f = this.foliage[key];
+      if (f) {
+        G.audio.sfx('rustle', { vol: 0.45, rate: 0.85 + Math.random() * 0.3 });
+        this.tweens.add({ targets: f, angle: { from: -9, to: 9 }, duration: 90, yoyo: true, repeat: 2, onComplete: () => f.setAngle(0) });
+        if (Math.random() < 0.5) this.dust.emitParticleAt(p.x, p.y - 4, 2);
+      }
     }
     this.checkTileTriggers();
+  }
+  surfaceSfx() {
+    const [tx, ty] = this.playerTile();
+    const t = this.m.g[ty * this.m.w + tx];
+    if ([T.DOCK, T.BRIDGE_H, T.BRIDGE_V, T.FLOOR, T.DOORMAT].includes(t)) return 'step_wood';
+    if (t === T.RUG) return 'step_soft';
+    if ([T.SAND, T.SAND2].includes(t)) return 'step_sand';
+    if ([T.STONE, T.RUIN, T.MOSS, T.GRAVEL, T.CLIFF].includes(t)) return 'step_stone';
+    if (t === T.SNOW || G.state.time.season === 3) return 'step_snow';
+    if ([T.PATH, T.PATH2, T.DIRT].includes(t)) return 'step_dirt';
+    return 'step_grass';
   }
   checkTileTriggers() {
     const [tx, ty] = this.playerTile();
@@ -183,6 +265,8 @@ export class WorldScene extends Phaser.Scene {
     const fx = p.x + dx * 12, fy = p.y - 6 + dy * 12;
     const npc = this.npcs.nearest(fx, fy, 14) || this.npcs.nearest(p.x, p.y - 6, 12);
     if (npc) return { npc };
+    const cr = this.critterNear(fx, fy);
+    if (cr) return { critter: cr };
     const [tx, ty] = this.playerTile();
     const cands = [[tx + dx, ty + dy], [tx, ty]];
     for (const [x, y] of cands) {
@@ -193,8 +277,10 @@ export class WorldScene extends Phaser.Scene {
   }
   label(t) {
     if (t.npc) return `Talk to ${NPCS[t.npc.id].name.split(' ')[0]}`;
+    if (t.critter) return t.critter.type === 'cat' ? `Pet ${t.critter.name || 'the cat'}` : t.critter.type === 'chicken' ? 'Chicken' : 'Seagull';
     const k = t.it.kind;
-    return { door: 'Enter', shop: 'Shop', sign: 'Read', board: 'Read notices', bin: 'Shipping bin', boat: 'Boat', well: 'Make a wish', lighthouse: 'Lighthouse', secret: 'Inspect', bed: 'Sleep', desk: 'Desk', aquarium: 'Aquarium', storage: 'Storage', slot: 'Decorate' }[k] || 'Inspect';
+    return { door: 'Enter', shop: 'Shop', sign: 'Read', board: 'Read notices', bin: 'Shipping bin', boat: 'Boat', well: 'Make a wish', lighthouse: 'Lighthouse', secret: 'Inspect', bed: 'Sleep', desk: 'Desk', aquarium: 'Aquarium', storage: 'Storage', slot: 'Decorate',
+      lamp: 'Lamp', wardrobe: 'Wardrobe', fireplace: 'Warm up', bookcase: 'Read a book', counter: 'Counter', stove: 'Cook', table: 'Sit', radio: 'Radio', plant: 'Water plant', window: 'Look outside', calendar: 'Calendar', clock: 'Clock' }[k] || 'Inspect';
   }
   handleActions() {
     if (this.fishing.active()) { G.ui.prompt(null); return; }
@@ -219,6 +305,7 @@ export class WorldScene extends Phaser.Scene {
   }
   async interact(t) {
     if (t.npc) return this.talkTo(t.npc);
+    if (t.critter) return this.critterInteract(t.critter);
     const it = t.it, S = G.state;
     switch (it.kind) {
       case 'door': G.audio.sfx('door'); return this.goto(it.to, 'door');
@@ -229,12 +316,15 @@ export class WorldScene extends Phaser.Scene {
       case 'storage': return Panels.openStorage();
       case 'aquarium': return Panels.openAquarium();
       case 'shop': {
-        const present = this.npcs.npcs[it.npc] && npcLocation(it.npc)?.[1]?.endsWith('shop');
+        const spot = npcLocation(it.npc)?.[1] || '';
+        const present = this.npcs.npcs[it.npc] && (spot.endsWith('shop') || spot.endsWith('inn'));
         const n = NPCS[it.npc];
         if (!present) return G.ui.dialog([{ s: 'narrator', t: `${n.name.split(' ')[0]}'s shop is closed. Open in the morning and afternoon.` }]);
         if (it.shop === 'fish') return Panels.openFishShop();
         if (it.shop === 'tackle') return Panels.openTackle();
         if (it.shop === 'decor') return Panels.openDecor();
+        if (it.shop === 'bakery') return Panels.openFood('bakery');
+        if (it.shop === 'inn') return Panels.openFood('inn');
         return;
       }
       case 'well': {
@@ -263,6 +353,38 @@ export class WorldScene extends Phaser.Scene {
         }
         return Panels.openMenu('journal');
       }
+      case 'lamp': { G.audio.sfx('click'); S.flags.lampOff = !S.flags.lampOff; this.applyLamp(); return G.ui.toast(S.flags.lampOff ? 'You switch off the bedside lamp.' : 'Click. A warm glow fills the room.', 'star'); }
+      case 'wardrobe': G.audio.sfx('door', { rate: 1.3 }); return Panels.openWardrobe(() => this.refreshPlayerLook());
+      case 'fireplace': {
+        G.audio.sfx('fire', { vol: 0.8 });
+        const d = this.dayIdx();
+        if (S.flags.warmDay !== d) { S.flags.warmDay = d; S.energy = Math.min(S.maxEnergy, S.energy + 15); bus.emit('energy'); return G.ui.dialog([{ s: 'narrator', t: 'You warm your hands by the crackling fire. The heat soaks into your bones. (+15 energy)' }]); }
+        return G.ui.dialog([{ s: 'narrator', t: 'The fire pops and crackles softly. Mochi has claimed the warmest spot.' }]);
+      }
+      case 'bookcase': { G.audio.sfx('page'); const b = BOOKS[(S.flags.bookIdx = ((S.flags.bookIdx ?? -1) + 1) % BOOKS.length)]; return G.ui.dialog([{ s: 'narrator', t: `"${b.title}"` }, { s: 'narrator', t: b.text }]); }
+      case 'counter': return G.ui.dialog([{ s: 'narrator', t: 'Grandma\'s kitchen counter. A jar of sea salt, a chipped teapot and a note: "Feed the cat. Then feed yourself."' }]);
+      case 'stove': {
+        if (!S.inventory.length) return G.ui.dialog([{ s: 'narrator', t: 'The stove is ready, but you have no fish to cook. Catch something first!' }]);
+        return Panels.chooseFish('Cook a meal', null, (uid) => this.cook(uid), 'Cook');
+      }
+      case 'table': { G.audio.sfx('step_wood'); return G.ui.dialog([{ s: 'narrator', t: 'You sit at the table for a moment. The clock ticks. The kettle hums. Home.' }]); }
+      case 'radio': return this.radioMenu();
+      case 'plant': {
+        const d = this.dayIdx();
+        if (S.flags['plant' + it.x] === d) return G.ui.toast('This plant is already watered today.', 'decor');
+        S.flags['plant' + it.x] = d; G.audio.sfx('splash', { vol: 0.35, rate: 1.6 }); return G.ui.toast('You water the plant. It perks up happily.', 'decor');
+      }
+      case 'window': {
+        const w = effectiveWeather(S, 'tidehaven'), per = period(S.time.min);
+        const txt = { sunny: per === 'night' ? 'Stars glitter over the harbor.' : 'Sunlight sparkles on the bay.', cloudy: 'Soft grey clouds drift over the rooftops.', rain: S.time.season === 3 ? 'Snowflakes drift past the glass.' : 'Rain streaks down the glass. Good fishing weather.', storm: 'Lightning flashes over the dark sea. Rare fish will be restless.', fog: 'Thick fog swallows the harbor. Something big might be biting.' }[w];
+        return G.ui.dialog([{ s: 'narrator', t: txt }]);
+      }
+      case 'calendar': {
+        const t = S.time, tw = rollWeather(t.day + 1 > 7 ? 1 : t.day + 1, t.day + 1 > 7 ? (t.season + 1) % 4 : t.season, t.year);
+        const left = 7 - t.day;
+        return G.ui.dialog([{ s: 'narrator', t: `${SEASONS[t.season]} ${t.day}, Year ${t.year}. ${left ? left + ' days until ' + SEASONS[(t.season + 1) % 4] + '.' : 'Tomorrow the season changes!'}` }, { s: 'narrator', t: `Grandma\'s handwritten forecast for tomorrow: ${tw}.` }]);
+      }
+      case 'clock': { G.audio.sfx('tick'); return G.ui.toast(`The clock says ${clockText(S.time.min)}.`, 'clock'); }
       case 'slot': {
         const slot = this.m.slots[it.slot];
         return Panels.openSlot(it.slot, slot, () => this.buildFurniture());
@@ -409,6 +531,50 @@ export class WorldScene extends Phaser.Scene {
     await G.ui.dialog([{ s: id, t: line }]);
   }
 
+  dayIdx() { return dayIndex(); }
+  critterInteract(c) {
+    const S = G.state;
+    if (c.type === 'cat') {
+      G.audio.sfx('meow', { rate: 0.9 + Math.random() * 0.3 });
+      this.tweens.add({ targets: c.spr, y: c.spr.y - 3, duration: 120, yoyo: true });
+      const heart = this.add.image(c.spr.x, c.spr.y - 18, 'icon_heart').setDepth(9200);
+      this.tweens.add({ targets: heart, y: heart.y - 14, alpha: 0, duration: 900, onComplete: () => heart.destroy() });
+      const k = 'pet_' + c.name, d = this.dayIdx();
+      if (S.flags[k] !== d) { S.flags[k] = d; S.energy = Math.min(S.maxEnergy, S.energy + 5); bus.emit('energy'); return G.ui.toast(`${c.name || 'The cat'} purrs happily. (+5 energy)`, 'heart'); }
+      return G.ui.toast(`${c.name || 'The cat'} purrs.`, 'heart');
+    }
+    if (c.type === 'chicken') { G.audio.sfx('cluck'); this.tweens.add({ targets: c.spr, y: c.spr.y - 4, duration: 100, yoyo: true, repeat: 1 }); return G.ui.toast('Bawk!', 'star'); }
+    G.audio.sfx('gull');
+  }
+  cook(uid) {
+    const S = G.state, it = removeFish(uid); if (!it) return;
+    const f = FISH_BY_ID[it.id], tier = RARITY[f.rarity].tier;
+    const gain = 20 + tier * 12;
+    S.energy = Math.min(S.maxEnergy, S.energy + gain); bus.emit('energy');
+    G.audio.sfx('sizzle');
+    const dish = ['Grilled', 'Pan-fried', 'Herb-baked', 'Golden', 'Legendary'][tier];
+    G.ui.dialog([{ s: 'narrator', t: `You cook ${dish} ${f.name}. It smells incredible. (+${gain} energy)` }]);
+  }
+  radioMenu() {
+    const S = G.state;
+    const tracks = [['home', 'Cottage Lullaby'], ['village', 'Harbor Morning'], ['forest', 'Whispering Pines'], ['lake', 'Moonlit Water'], ['coast', 'Sunny Shores'], ['highlands', 'Mountain Air'], ['night', 'Starlight'], ['title', 'Little Tide Theme']];
+    G.audio.sfx('click');
+    return G.ui.dialog([{ s: 'narrator', t: 'Grandma\'s old radio crackles to life. Which station?' }, { choices: [
+      ...tracks.slice(S.flags.radioPage ? 4 : 0, S.flags.radioPage ? 8 : 4).map(([id, name]) => ({ t: name, action: () => { S.flags.radio = id; G.audio.playMusic(id); G.ui.toast(`Now playing: ${name}`, 'music'); } })),
+      { t: S.flags.radioPage ? 'Previous stations' : 'More stations', action: () => { S.flags.radioPage = !S.flags.radioPage; setTimeout(() => this.radioMenu(), 50); } },
+      { t: 'Turn it off', action: () => { S.flags.radio = 'off'; G.audio.playMusic(null); } }
+    ] }]);
+  }
+  refreshPlayerLook() {
+    const c = buildCharacterSheet(this, 'player', playerLook(G.state.look));
+    G.ui.portraits.player = portraitURL(c);
+    this.player.setTexture('player', 0); this.player.play(`player_idle_${this.facing}`);
+  }
+  applyLamp() {
+    if (!this.atmo) return;
+    for (const g of this.atmo.glows) { const l = g.getData('l'); if (l.src && l.src.obData?.type === 'nightstand') l.needsFlag = G.state.flags.lampOff ? '__never' : null; }
+  }
+
   // ------------- transitions -------------
   async goto(mapId, spawn) {
     if (this.transitioning) return;
@@ -473,6 +639,7 @@ export class WorldScene extends Phaser.Scene {
     const night = per === 'night';
     let music = info.music;
     if (night && this.mapId !== 'home') music = 'night';
+    if (this.mapId === 'home' && S.flags.radio) music = S.flags.radio === 'off' ? null : S.flags.radio;
     G.audio.playMusic(music);
     let amb = info.ambience;
     if (night && ['tidehaven', 'woods', 'lake'].includes(this.mapId)) amb = 'night';

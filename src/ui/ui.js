@@ -72,9 +72,11 @@ export class UI {
       <div class="hud-left">
         <div class="chip frame" id="h-coins">${iconHTML('coin')}<span></span></div>
         <div class="chip frame">${iconHTML('energy')}<div class="energy"><i id="h-energy"></i></div></div>
+        <div class="mmwrap frame" style="padding:3px" title="Open map (M)"><canvas class="minimap" id="h-mini"></canvas></div>
       </div>
       <div class="hud-right">
         <div class="clock frame"><div class="t"><img class="ico" id="h-wicon" src=""><span id="h-time"></span></div><div class="d" id="h-day"></div></div>
+        <div class="areachip frame-dark" id="h-area"></div>
         <div class="hud-btns">
           ${[['bag', 'bag', 'Inventory (I)'], ['book', 'book', 'Fish Book (B)'], ['journal', 'journal', 'Journal (J)'], ['map', 'map', 'Map (M)'], ['gear', 'gear', 'Settings (Esc)']]
             .map(([id, ic, t]) => `<button class="hbtn frame" data-tab="${id}" title="${t}"><img src="${iconURL(ic)}" alt=""></button>`).join('')}
@@ -88,7 +90,18 @@ export class UI {
       const tab = b.dataset.tab === 'gear' ? 'settings' : b.dataset.tab;
       this.panels.openMenu(tab);
     }));
+    this.hud.querySelector('#h-mini').onclick = () => { if (!this.dlg && !G.world?.isFishing?.()) this.panels.openMenu('map'); };
     this.updateHUD(); this.updateClock(); this.updateTracker();
+    if (this._area) this.setArea(...this._area);
+  }
+  setArea(mapName, area) {
+    this._area = [mapName, area];
+    const el = $('h-area'); if (!el) return;
+    el.innerHTML = `<b>${mapName}</b>${area || ''}`;
+  }
+  updateMinimap() {
+    const c = $('h-mini'); if (!c || !this.panels?.drawMiniMap) return;
+    this.panels.drawMiniMap(c);
   }
   updateHUD() {
     if (!G.state || this.hud.classList.contains('hidden')) return;

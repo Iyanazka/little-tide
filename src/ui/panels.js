@@ -3,15 +3,19 @@ import { G, bus, addCoins, spend, removeFish, addFish, fishValue, gear, speciesC
 import { iconHTML, iconURL } from '../art/icons.js';
 import { fishURL, fishCanvas } from '../art/fishArt.js';
 import { FISH, FISH_BY_ID, RARITY } from '../data/fish.js';
-import { RODS, UPGRADES, UPGRADE_COST, UPGRADE_MIN_ROD, FURNITURE, AQUA_DECOR, HOME_LEVELS, AQUA_LEVELS, SPECIAL_ITEMS, ROUTES } from '../data/items.js';
+import { RODS, UPGRADES, UPGRADE_COST, UPGRADE_MIN_ROD, FURNITURE, AQUA_DECOR, HOME_LEVELS, AQUA_LEVELS, SPECIAL_ITEMS, ROUTES, FOODS } from '../data/items.js';
+import { PLAYER_HAIR, PLAYER_SHIRT, PLAYER_SKIN, PLAYER_HAIRSTYLE } from '../art/characters.js';
 import { QUESTS, QUEST_BY_ID, QUEST_TYPES, LETTERS } from '../data/quests.js';
 import { NPCS } from '../data/npcs.js';
 import { MAP_INFO, buildMap } from '../data/maps.js';
 import { objectiveProgress, rewardText, isActive, isDone, offerFor, currentObjective } from '../systems/quests.js';
 import { tileColor } from '../art/tiles.js';
+import { OBJ } from '../art/objects.js';
 import { biome, SEASONS } from '../art/palettes.js';
 import { waterLabel } from '../systems/fishing.js';
 import { heartsHTML } from './ui.js';
+import { rodURL } from '../art/rodArt.js';
+const rodImg = (r, size = 2.4) => `<img class="px" src="${rodURL(r)}" style="width:${size}em;height:${size}em" alt="">`;
 
 const ui = () => G.ui;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -44,6 +48,7 @@ function fishCell(item, sel) {
   return `<div class="cell ${sel ? 'sel' : ''}" data-uid="${item.uid}"><img class="f" src="${fishURL(f)}"><span>${f.name}</span><span class="muted">${fishValue(item)}g</span><i class="rar" style="background:${RARITY[f.rarity].color}"></i></div>`;
 }
 
+export { drawMiniMap };
 export const Panels = {
   // ====================== MAIN MENU ======================
   openMenu(tab = 'bag') {
@@ -115,10 +120,10 @@ export const Panels = {
     const S = G.state, g = gear();
     const bar = (v, max) => `<div class="progress"><i style="width:${Math.min(100, v / max * 100)}%"></i></div>`;
     body.innerHTML = `<div class="split"><div>
-      <div class="detail"><h3>${iconHTML('rod')} ${g.rod.name}</h3><p class="muted">${g.rod.desc}</p>
+      <div class="detail"><div style="display:flex;gap:.6em;align-items:center">${rodImg(g.rod, 4)}<h3>${g.rod.name}</h3></div><p class="muted">${g.rod.desc}</p>
       <dl class="kv"><dt>Catch zone</dt><dd>${bar(g.zone, 0.55)}</dd><dt>Line strength</dt><dd>${bar(g.resist, 0.7)}</dd><dt>Rare luck</dt><dd>${bar(g.luck, 0.35)}</dd><dt>Cast distance</dt><dd>${g.dist} tiles</dd><dt>Bite speed</dt><dd>${bar(g.speed, 0.6)}</dd></dl></div>
       <div class="section-title">Owned Rods</div>
-      ${S.ownedRods.map((r) => `<div class="row">${iconHTML('rod')}<div class="grow"><b>${RODS[r].name}</b></div>${S.rod === r ? '<span class="tag" style="background:#5aa04a">Equipped</span>' : `<button class="btn sm" data-eq="${r}">Equip</button>`}</div>`).join('')}
+      ${S.ownedRods.map((r) => `<div class="row">${rodImg(RODS[r])}<div class="grow"><b>${RODS[r].name}</b></div>${S.rod === r ? '<span class="tag" style="background:#5aa04a">Equipped</span>' : `<button class="btn sm" data-eq="${r}">Equip</button>`}</div>`).join('')}
       </div><div><div class="section-title">Upgrades</div>
       ${UPGRADES.map((u) => `<div class="row">${iconHTML(u.icon)}<div class="grow"><b>${u.name}</b> <span class="muted">Lv ${S.upgrades[u.id]}/3</span><div class="sub">${u.desc}</div></div></div>`).join('')}
       <p class="hint">Buy rods and upgrades at Hollis's Tackle Shop in Tidehaven.</p>
@@ -139,9 +144,19 @@ export const Panels = {
   tab_map(p, body) {
     const S = G.state;
     body.innerHTML = `<div class="split"><div><div class="section-title">The Isles</div><div class="mapwrap"><canvas id="worldmap" width="240" height="160"></canvas></div><p class="hint">Travel between islands by boat from any dock.</p></div>
-      <div><div class="section-title">${MAPN(S.map)}</div><div class="mapwrap"><canvas id="minimap"></canvas></div><p class="hint">Red: you. White: boat dock. Gold: people with something to say.</p></div></div>`;
+      <div><div class="section-title">${MAPN(S.map)}${G.world?.curArea ? ' &middot; ' + G.world.curArea : ''}</div><div class="mapwrap" id="mmwrap"><canvas id="minimap"></canvas></div>
+      <p class="hint"><b style="color:#d9453a">Red</b>: you are here. <b>White</b>: boat. <b style="color:#b8860b">Gold</b>: someone has something to say.</p></div></div>`;
     drawWorldMap(body.querySelector('#worldmap'));
     drawMiniMap(body.querySelector('#minimap'));
+    const m = buildMap(S.map, S.time.season, S.home.level), wrap = body.querySelector('#mmwrap');
+    for (const l of m.labels || []) {
+      const el = document.createElement('div');
+      el.className = 'maplabel'; el.textContent = l.name;
+      el.style.left = ((l.x + 0.5) / m.w * 100) + '%'; el.style.top = ((l.y + 0.5) / m.h * 100) + '%';
+      wrap.appendChild(el);
+    }
+    const pt = G.world?.playerTile?.();
+    if (pt) { const el = document.createElement('div'); el.className = 'maplabel you'; el.textContent = 'You'; el.style.left = ((pt[0] + 0.5) / m.w * 100) + '%'; el.style.top = ((pt[1] + 0.5) / m.h * 100) + '%'; wrap.appendChild(el); }
   },
 
   tab_settings(p, body) {
@@ -212,7 +227,7 @@ export const Panels = {
             }
             const btn = owned ? (S.rod === r.id ? '<span class="tag" style="background:#5aa04a">Equipped</span>' : `<button class="btn sm" data-eq="${r.id}">Equip</button>`)
               : lock ? `<span class="muted">${iconHTML('lock')} ${lock}</span>` : `<button class="btn sm" data-buy="${r.id}" ${S.coins < r.price ? 'disabled' : ''}>Buy</button>`;
-            return `<div class="row">${iconHTML('rod')}<div class="grow"><b style="color:${r.color === '#f0c040' ? '#b8860b' : 'inherit'}">${r.name}</b> ${r.price ? coin(r.price) : ''}<div class="sub">${r.desc} Zone +${Math.round(r.zone * 100)}%, Strength +${Math.round(r.resist * 100)}%, Luck +${Math.round(r.luck * 100)}%, Range ${r.dist}</div></div>${btn}</div>`;
+            return `<div class="row">${rodImg(r, 3)}<div class="grow"><b>${r.name}</b> ${r.price ? coin(r.price) : ''}<div class="sub">${r.desc} Zone +${Math.round(r.zone * 100)}%, Strength +${Math.round(r.resist * 100)}%, Luck +${Math.round(r.luck * 100)}%, Range ${r.dist}</div></div>${btn}</div>`;
           }).join('') + '<p class="hint">Better rods widen the catch zone, resist escapes and attract rarer fish. Some legends only bite for strong rods.</p>';
           body.querySelectorAll('[data-buy]').forEach((b) => b.onclick = () => {
             const r = RODS[+b.dataset.buy];
@@ -395,12 +410,43 @@ export const Panels = {
       }
     });
   },
-  chooseFish(title, filter, onPick) {
+  openFood(kind) {
+    const npc = kind === 'bakery' ? 'bram' : 'lena';
+    const line = kind === 'bakery' ? '"Fresh from the oven! Eat up, you look hungry."' : `"${NPCS.lena.chatter[(G.state.time.day + G.state.time.season) % NPCS.lena.chatter.length]}"`;
+    ui().openPanel({
+      title: kind === 'bakery' ? 'Oakley Bakery' : 'The Salty Lantern Inn', icon: kind === 'bakery' ? 'star' : 'home', narrow: true,
+      render: (p, body) => {
+        const S = G.state;
+        body.innerHTML = `<div class="row"><img src="${ui().portraits[npc]}" class="px" style="width:3em;border:3px solid #4e3024"><div class="grow"><b>${NPCS[npc].name}</b><div class="sub">${line}</div></div></div>
+          <div class="row">${iconHTML('energy')}<div class="grow">Energy ${Math.round(S.energy)} / ${S.maxEnergy}</div></div>
+          ${FOODS[kind].map((f) => `<div class="row">${iconHTML('star')}<div class="grow"><b>${f.name}</b> <span class="muted">+${f.energy} energy</span><div class="sub">${f.desc}</div></div>${coin(f.price)}<button class="btn sm" data-f="${f.id}" ${S.coins < f.price ? 'disabled' : ''}>Eat</button></div>`).join('')}`;
+        body.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
+          const f = FOODS[kind].find((x) => x.id === b.dataset.f);
+          if (G.state.energy >= G.state.maxEnergy) return ui().toast('You are already full of energy!', 'energy');
+          if (spend(f.price)) { G.state.energy = Math.min(G.state.maxEnergy, G.state.energy + f.energy); bus.emit('energy'); G.audio.sfx('sizzle', { vol: 0.4, rate: 1.4 }); ui().toast(`Delicious! +${f.energy} energy`, 'energy'); p.rerender(); }
+        });
+      }
+    });
+  },
+  openWardrobe(onChange) {
+    ui().openPanel({
+      title: 'Wardrobe & Mirror', icon: 'gear', narrow: true,
+      render: (p, body) => {
+        const L = G.state.look;
+        body.innerHTML = `<p class="muted">You look at yourself in Grandma's old mirror.</p>
+          ${[['hair', 'Hair colour', PLAYER_HAIR], ['shirt', 'Shirt', PLAYER_SHIRT], ['skin', 'Skin', PLAYER_SKIN]].map(([k, l, arr]) => `<div class="optrow" style="margin:.4em 0"><span>${l}</span><span class="sw">${arr.map((c, i) => `<b style="background:${c}" data-k="${k}" data-i="${i}" class="${(L[k] ?? 0) === i ? 'on' : ''}"></b>`).join('')}</span></div>`).join('')}
+          <div class="optrow"><span>Hair style</span><span>${PLAYER_HAIRSTYLE.map((h, i) => `<button class="btn sm ${(L.style ?? 0) === i ? 'blue' : 'ghost'}" data-st="${i}">${h}</button>`).join(' ')}</span></div>`;
+        body.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { L[b.dataset.k] = +b.dataset.i; G.audio.sfx('click'); onChange(); p.rerender(); });
+        body.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { L.style = +b.dataset.st; G.audio.sfx('click'); onChange(); p.rerender(); });
+      }
+    });
+  },
+  chooseFish(title, filter, onPick, verb = 'Give') {
     ui().openPanel({
       title, icon: 'fish', narrow: true,
       render: (p, body) => {
         const list = G.state.inventory.filter(filter || (() => true));
-        body.innerHTML = list.map((i) => { const f = FISH_BY_ID[i.id]; return `<div class="row"><img class="f" src="${fishURL(f)}"><div class="grow"><b>${f.name}</b> ${rarTag(f.rarity)}<div class="sub">${i.size} cm</div></div><button class="btn sm" data-g="${i.uid}">Give</button></div>`; }).join('') || '<p class="muted">You have no fish to give.</p>';
+        body.innerHTML = list.map((i) => { const f = FISH_BY_ID[i.id]; return `<div class="row"><img class="f" src="${fishURL(f)}"><div class="grow"><b>${f.name}</b> ${rarTag(f.rarity)}<div class="sub">${i.size} cm</div></div><button class="btn sm" data-g="${i.uid}">${verb}</button></div>`; }).join('') || '<p class="muted">You have no fish to give.</p>';
         body.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { ui().closePanel(true); onPick(+b.dataset.g); });
       }
     });
@@ -452,9 +498,14 @@ function drawMiniMap(c) {
   const g = c.getContext('2d');
   const b = biome(S.map, S.time.season);
   const img = g.createImageData(m.w, m.h);
+  if (!m._bset) {
+    m._bset = new Set();
+    for (const ob of m.objs) { const o = OBJ[ob.type]; if (o?.windows || ob.type === 'lighthouse') { const [l, r, h] = o.block; for (let y = ob.y - h + 1; y <= ob.y; y++) for (let x = ob.x - l; x <= ob.x + r; x++) m._bset.add(y * m.w + x); } }
+  }
   for (let i = 0; i < m.w * m.h; i++) {
     let col = tileColor(m.g[i], b);
-    if (m.blocked[i] && !m.wk[i] && m.g[i] !== 10) col = '#3a5a32';
+    if (m._bset.has(i)) col = '#b8604a';
+    else if (m.blocked[i] && !m.wk[i] && m.g[i] !== 10) col = '#3a5a32';
     const n = parseInt(col.slice(1), 16);
     img.data[i * 4] = n >> 16; img.data[i * 4 + 1] = (n >> 8) & 255; img.data[i * 4 + 2] = n & 255; img.data[i * 4 + 3] = 255;
   }
@@ -462,7 +513,7 @@ function drawMiniMap(c) {
   for (const it of m.inter) if (it.kind === 'boat') { g.fillStyle = '#ffffff'; g.fillRect(it.x, it.y, 1, 1); }
   for (const s of G.world?.npcMarkers?.() || []) { g.fillStyle = '#f0c040'; g.fillRect(s[0], s[1], 2, 2); }
   const pp = G.world?.playerTile?.();
-  if (pp) { g.fillStyle = '#d9453a'; g.fillRect(pp[0] - 1, pp[1] - 1, 3, 3); }
+  if (pp) { g.fillStyle = '#ffffff'; g.fillRect(pp[0] - 2, pp[1] - 2, 5, 5); g.fillStyle = (Date.now() / 400 | 0) % 2 ? '#ff2a1a' : '#d9453a'; g.fillRect(pp[0] - 1, pp[1] - 1, 3, 3); }
 }
 
 function animateTank(c, A) {
@@ -494,7 +545,7 @@ function animateTank(c, A) {
       const img = fishCanvas(f.f);
       g.save(); g.translate(Math.round(f.x), Math.round(f.y));
       if (f.vx < 0) g.scale(-1, 1);
-      g.drawImage(img, -16, -8);
+      g.drawImage(img, -16, -12);
       g.restore();
     }
     for (const b of bubbles) { b.y -= b.s; if (b.y < 0) { b.y = H; b.x = Math.random() * W; } g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); }

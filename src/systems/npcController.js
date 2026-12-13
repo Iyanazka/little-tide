@@ -2,11 +2,12 @@
 import { G, flag } from '../core/game.js';
 import { NPCS } from '../data/npcs.js';
 import { period, effectiveWeather } from '../core/clock.js';
-import { npcHasMarker } from '../systems/quests.js';
+import { npcHasMarker, isActive } from '../systems/quests.js';
 
 export function npcLocation(id) {
   const n = NPCS[id], S = G.state;
   const per = period(S.time.min);
+  if (n.questSpots) for (const [qid, loc] of Object.entries(n.questSpots)) if (isActive(qid) && (S.quests[qid].step || 0) <= (loc[2] ?? 1)) return [loc[0], loc[1]];
   let sched = flag('ending') && n.afterEnding ? n.afterEnding : n.schedule;
   let loc = sched[per];
   const w = effectiveWeather(S, n.map);
@@ -39,13 +40,14 @@ export class NpcController {
       const x = spot[0] * 16 + 8, y = spot[1] * 16 + 14;
       const spr = sc.add.sprite(x, y, 'npc_' + id, 0).setOrigin(0.5, 1).setDepth(y);
       spr.play({ key: `npc_${id}_idle_down`, startFrame: Math.floor(Math.random() * 3) });
-      const mark = sc.add.image(x, y - 28, 'icon_exclaim').setDepth(9100).setVisible(false);
+      const mark = sc.add.image(x, y - 38, 'icon_exclaim').setDepth(9100).setVisible(false);
       if (!instant) { spr.setAlpha(0); sc.tweens.add({ targets: spr, alpha: 1, duration: 600 }); }
       this.npcs[id] = { id, spr, mark, home: spot, tx: spot[0], ty: spot[1], wait: 1000 + Math.random() * 3000, moving: false, dir: 'down', talking: false };
     }
   }
   setFacing(n, dir) {
     n.dir = dir;
+    if (!n.spr?.active || !n.spr.anims) return;
     n.spr.play(`npc_${n.id}_idle_${dir}`, true);
   }
   update(dt) {
@@ -53,7 +55,7 @@ export class NpcController {
     for (const n of Object.values(this.npcs)) {
       const show = npcHasMarker(n.id) && !n.talking;
       n.mark.setVisible(show);
-      if (show) n.mark.setPosition(n.spr.x, n.spr.y - 30 + Math.sin(sc.time.now / 200) * 2);
+      if (show) n.mark.setPosition(n.spr.x, n.spr.y - 40 + Math.sin(sc.time.now / 200) * 2);
       if (n.talking || n.moving) continue;
       n.wait -= dt;
       if (n.wait > 0) continue;
@@ -69,7 +71,7 @@ export class NpcController {
       sc.tweens.add({
         targets: n.spr, x: nx * 16 + 8, y: ny * 16 + 14, duration: 650,
         onUpdate: () => n.spr.setDepth(n.spr.y),
-        onComplete: () => { n.moving = false; if (!n.talking) n.spr.play(`npc_${n.id}_idle_${dir}`, true); }
+        onComplete: () => { n.moving = false; if (!n.talking && n.spr.active) n.spr.play(`npc_${n.id}_idle_${dir}`, true); }
       });
     }
   }

@@ -81,6 +81,7 @@ export const NPCS = {
     look: { skin: '#f6d0b0', hair: '#d9a050', hairStyle: 'spiky', shirt: '#e8b040', pants: '#3a5a8a', hat: '#c0453a', hatStyle: 'cap' },
     schedule: { morning: ['tidehaven', 'pip_pond'], afternoon: ['tidehaven', 'pip_beach'], evening: ['tidehaven', 'plaza_bench'], night: null },
     rain: { morning: null, afternoon: null, evening: null },
+    questSpots: { m6b: ['tidehaven', 'pip_lost'] },
     loves: ['old_pond_koi', 'pond_sunfish', 'lagoon_puffer'], likesTier: 0,
     chatter: [
       'Did you know some fish can change colour? I wish I could change colour.',
@@ -164,6 +165,93 @@ export const NPCS = {
     rainLines: ['Rain on the coast smells like the start of a story.'],
     nightLines: [],
     highLines: ['Wren would sit right where you are standing. You have her laugh.']
+  },
+  bram: {
+    name: 'Bram Oakley', role: 'Baker', map: 'tidehaven',
+    personality: 'Big laugh, flour everywhere, cries at sad songs and is proud of it.',
+    background: 'Runs the Tidehaven bakery. His late wife Elsie sang in the harbor choir that Tomas Reed used to lead.',
+    look: { skin: '#e8b890', hair: '#8a5a3a', hairStyle: 'short', shirt: '#f2ead8', pants: '#6a5a4a', extra: 'apron', hat: '#ffffff', hatStyle: 'beanie' },
+    schedule: { morning: ['tidehaven', 'bram_shop'], afternoon: ['tidehaven', 'bram_shop'], evening: ['tidehaven', 'bram_plaza'], night: null },
+    loves: ['sea_bream', 'golden_carp', 'striped_bass'], likesTier: 0,
+    chatter: [
+      'Fresh bread! Warm buns! Slightly burnt cookies, half price!',
+      'The secret to good dough is patience. And butter. Mostly butter.',
+      'Elsie used to say my bread could fix a broken heart. I still bake as if she was right.',
+      'If you are going fishing all day, take a pie. Trust me.',
+      'The Mayor ordered three cakes for his "big announcement". Something smells off, and it is not my oven.'
+    ],
+    rainLines: ['Rain means soup weather. I made extra rolls.'], nightLines: [],
+    highLines: ['I named a pastry after you, {name}. It is a fish-shaped bun. Very popular.']
+  },
+  lena: {
+    name: 'Lena Marsh', role: 'Innkeeper', map: 'tidehaven',
+    personality: 'Sharp ears, warm tea, knows every rumour before it happens.',
+    background: 'Runs The Salty Lantern inn. Hears everything, repeats only half of it.',
+    look: { skin: '#c89070', hair: '#2a2230', hairStyle: 'bob', shirt: '#8a3a4a', pants: '#3a2a3a', extra: 'scarf', extraColor: '#e8c860' },
+    schedule: { morning: ['tidehaven', 'lena_inn'], afternoon: ['tidehaven', 'lena_plaza'], evening: ['tidehaven', 'lena_inn'], night: ['tidehaven', 'inn_porch'] },
+    loves: ['harbor_seahorse', 'tide_angelfish', 'moon_bluegill'], likesTier: 1,
+    chatter: [
+      'Rumour has it a giant golden carp lives in the village pond. On rainy spring mornings, they say.',
+      'A traveller told me the Lantern Angler only rises on stormy nights off the Sunlit Coast.',
+      'Word is the Fog Cod bites when mist rolls in during autumn and winter.',
+      'I heard the Echo Tarn up in the Highlands hums when something big swims underneath.',
+      'Someone keeps leaving flowers at the lighthouse door. I wonder who.'
+    ],
+    rainLines: ['Rainy days fill the inn. And rainy days fill the river with rare fish, I hear.'],
+    nightLines: ['Late again? The kettle is always on.'],
+    highLines: ['For you, {name}, the gossip is free. And so is the tea.']
+  },
+  mayor: {
+    name: 'Mayor Thaddeus Pike', role: 'Mayor of Tidehaven', map: 'tidehaven',
+    personality: 'Pompous, theatrical, secretly terrified of the town dying on his watch.',
+    background: 'Grew up poor in Tidehaven. Believes selling the harbor to the Brinewell Company is the only way to keep the village alive.',
+    look: { skin: '#f6d0b0', hair: '#c8c8c8', hairStyle: 'short', shirt: '#4a3a6a', pants: '#2a2a3a', extra: 'coat', hat: '#2a2a3a' },
+    schedule: { morning: ['tidehaven', 'mayor_hall'], afternoon: ['tidehaven', 'mayor_plaza'], evening: ['tidehaven', 'mayor_docks'], night: null },
+    loves: ['grandfather_carp', 'coralcrown_marlin', 'manta_ray'], likesTier: 3,
+    chatter: [
+      'Progress, my young friend! Progress waits for no fish.',
+      'A new marina, shops, tourists! Tidehaven could be famous!',
+      'That lighthouse is a hazard. A dark, sad, expensive hazard.',
+      'I have the town\'s best interests at heart. Truly. Mostly. Usually.',
+      'My father was a fisherman, you know. Caught nothing for a whole winter. We nearly starved.'
+    ],
+    rainLines: ['Even the rain is against me. Good day.'], nightLines: [],
+    highLines: ['Perhaps... perhaps I was too hasty about the harbor, {name}.']
+  },
+  rosa: {
+    name: 'Rosa Fenwick', role: 'Village Nurse', map: 'tidehaven',
+    personality: 'Calm in a crisis, fiercely protective, laughs with her whole body.',
+    background: 'Pip\'s mother and Tidehaven\'s only nurse. Twelve years ago she nearly lost Pip in the Long Storm.',
+    look: { skin: '#f6d0b0', hair: '#d9a050', hairStyle: 'bun', shirt: '#f2f2f2', pants: '#5a8ab0', extra: 'apron' },
+    questSpots: { m6b: ['tidehaven', 'rosa_clinic', 0] },
+    schedule: { morning: ['tidehaven', 'rosa_clinic'], afternoon: ['tidehaven', 'rosa_clinic'], evening: ['tidehaven', 'rosa_plaza'], night: null },
+    loves: ['pond_sunfish', 'rainbow_trout', 'lake_perch'], likesTier: 0,
+    chatter: [
+      'Drink water, wear a hat, and do not fish in a thunderstorm. Doctor\'s orders. Well, nurse\'s orders.',
+      'Pip talks about you constantly. Constantly.',
+      'If you ever feel tired, eat something warm. Bram\'s pies count as medicine in my book.',
+      'Every storm, I still check Pip\'s bed twice.',
+      'The clinic is small, but it has never turned anyone away.'
+    ],
+    rainLines: ['Storms make me nervous. Silly, I know.'], nightLines: [],
+    highLines: ['Thank you for looking out for my boy, {name}.']
+  },
+  ezra: {
+    name: 'Ezra Vane', role: 'Travelling Painter', map: 'tidehaven',
+    personality: 'Soft-spoken, observant, carries a guilty secret in his sketchbook.',
+    background: 'Arrived last spring to "paint the coast". Paints the dark lighthouse every single day.',
+    look: { skin: '#9a6a4a', hair: '#1a1a24', hairStyle: 'curly', shirt: '#5a7a5a', pants: '#3a3a4a', extra: 'scarf', extraColor: '#c86a3a', hat: '#c8a060' },
+    schedule: { morning: ['tidehaven', 'ezra_beach'], afternoon: ['tidehaven', 'ezra_beach'], evening: ['tidehaven', 'ezra_pier'], night: null },
+    loves: ['mirror_discus', 'sunset_parrotfish', 'coral_wrasse'], likesTier: 1,
+    chatter: [
+      'Light changes everything. The same lighthouse looks different every hour.',
+      'I have painted that lighthouse eighty-one times. It is still not right.',
+      'Colours are just feelings that learned to sit still.',
+      'Do you think a place can forgive you for something you have not done yet?',
+      'The sea here is a different blue from the city. Softer.'
+    ],
+    rainLines: ['Rain blurs the edges of things. I like that.'], nightLines: [],
+    highLines: ['I am glad I met you, {name}. You make me want to be honest.']
   },
   keeper: {
     name: 'The Keeper', role: 'Hermit of the Highlands', map: 'highlands',
@@ -266,6 +354,49 @@ export const HEART_EVENTS = {
     { hearts: 3, dialog: [
       { s: 'coral', t: 'Wren and I used to swim out to the reef at sunrise, two old women racing like girls.' },
       { s: 'coral', t: 'She always won. I let her think I let her win.' }
+    ] }
+  ],
+  bram: [
+    { hearts: 3, dialog: [
+      { s: 'bram', t: 'Elsie, my wife, sang in Tomas Reed\'s harbor choir. Every Sunday, the whole dock would sing.' },
+      { s: 'bram', t: 'After the storm, the choir stopped. After Elsie got sick, I stopped singing too.' },
+      { s: 'bram', t: 'Now I just hum while I knead. The dough does not mind a cracked voice.' }
+    ] }
+  ],
+  lena: [
+    { hearts: 3, dialog: [
+      { s: 'lena', t: 'Want the biggest rumour of all? The Mayor has already signed a draft contract with the Brinewell Company.' },
+      { s: 'lena', t: 'Demolition crews arrive at the end of winter. Unless the town gives him a reason to stop.' },
+      { s: 'lena', t: 'You did not hear it from me. You heard it from the tea.' }
+    ] }
+  ],
+  mayor: [
+    { hearts: 3, dialog: [
+      { s: 'mayor', t: 'You think I am a villain. I see it in your face.' },
+      { s: 'mayor', t: 'When I was nine, my father lost his boat. No light, no fish, no money. We ate seaweed soup for a winter.' },
+      { s: 'mayor', t: 'I swore I would never let Tidehaven be that poor again. Even if I have to sell the very thing that made it Tidehaven.' },
+      { choices: [
+        { t: 'There might be another way to save the town.', hearts: { mayor: 6 }, set: { mayor_softened: true }, then: [{ s: 'mayor', t: 'Show me, then. I would love nothing more than to be wrong.' }] },
+        { t: 'Selling its heart will not save it.', hearts: { mayor: 2 }, then: [{ s: 'mayor', t: 'Hearts do not pay for roofs, {name}.' }] }
+      ] }
+    ] }
+  ],
+  rosa: [
+    { hearts: 3, dialog: [
+      { s: 'rosa', t: 'The night of the Long Storm, Pip slipped out in a tiny skiff to "rescue a seal". He was three.' },
+      { s: 'rosa', t: 'A man named Tomas went out after him. Pip came back. Tomas did not.' },
+      { s: 'rosa', t: 'I have spent twelve years being grateful and guilty in equal measure.' }
+    ] }
+  ],
+  ezra: [
+    { hearts: 3, dialog: [
+      { s: 'ezra', t: 'I need to tell someone. I am not just a painter.' },
+      { s: 'ezra', t: 'The Brinewell Company sent me to sketch the harbor for their demolition plans. These paintings are survey drawings.' },
+      { s: 'ezra', t: 'But the longer I stay, the more I love this place. I cannot hand them those sketches.' },
+      { choices: [
+        { t: 'Then help us save the lighthouse.', set: { ezra_ally: true }, hearts: { ezra: 8 }, then: [{ s: 'ezra', t: 'If that lighthouse ever shines again, I will tear up their contract in front of the whole town. I promise.' }] },
+        { t: 'You should tell the village yourself.', hearts: { ezra: 4 }, then: [{ s: 'ezra', t: 'You are right. I just need the courage. And maybe a reason.' }] }
+      ] }
     ] }
   ],
   keeper: [

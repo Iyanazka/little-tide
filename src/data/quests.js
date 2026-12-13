@@ -16,7 +16,14 @@ export const QUESTS = [
       { kind: 'talk', npc: 'mira', dialog: 'm2_mira', text: 'Meet Mira at the Fish Market' },
       { kind: 'sell', count: 3, text: 'Sell 3 fish' }
     ], rewards: { coins: 100 } },
-  { id: 'm3', type: 'main', title: 'Grandma\'s Letters', giver: 'brask', requires: ['m2'], auto: true,
+  { id: 'm2b', type: 'main', title: 'The Mayor\'s Notice', giver: 'mayor', requires: ['m2'], auto: true,
+    desc: 'A crowd has gathered in Market Square. Mayor Pike is about to make an announcement.',
+    objectives: [
+      { kind: 'talk', npc: 'mayor', dialog: 'm2b_mayor', text: 'Hear the Mayor\'s announcement in Market Square' },
+      { kind: 'talk', npc: 'mira', dialog: 'm2b_mira', text: 'Check on Mira' },
+      { kind: 'talk', npc: 'brask', dialog: 'm2b_brask', text: 'Ask Captain Brask what she thinks' }
+    ], rewards: { coins: 80 } },
+  { id: 'm3', type: 'main', title: 'Grandma\'s Letters', giver: 'brask', requires: ['m2b'], auto: true,
     desc: 'Mira mentioned Grandma Wren kept a desk full of letters. Maybe one was meant for you.',
     objectives: [
       { kind: 'item', item: 'letter_1', count: 1, text: 'Read the letter in Grandma\'s desk (at home)' },
@@ -46,12 +53,19 @@ export const QUESTS = [
       { kind: 'item', item: 'letter_4', count: 1, text: 'Find the buried chest on the beach' },
       { kind: 'talk', npc: 'mira', dialog: 'm6_mira', text: 'Return to Tidehaven and talk to Mira' }
     ], rewards: { coins: 250, unlock: 'highlands' } },
-  { id: 'm7', type: 'main', title: 'Keeper of the Mist', giver: 'keeper', requires: ['m6'], auto: true,
+  { id: 'm6b', type: 'main', title: 'Night of the Storm', giver: 'rosa', requires: ['m6'], auto: true,
+    desc: 'A violent storm has hit Tidehaven, just like twelve years ago. Something is wrong at the clinic.',
+    objectives: [
+      { kind: 'talk', npc: 'rosa', dialog: 'm6b_rosa', text: 'Rush to Rosa at the clinic' },
+      { kind: 'talk', npc: 'pip', dialog: 'm6b_pip', text: 'Find Pip at the end of the West Pier' },
+      { kind: 'talk', npc: 'brask', dialog: 'm6b_brask', text: 'Bring the news to Captain Brask' }
+    ], rewards: { coins: 200, hearts: { pip: 10, rosa: 10, brask: 10 } } },
+  { id: 'm7', type: 'main', title: 'Keeper of the Mist', giver: 'keeper', requires: ['m6b'], auto: true,
     desc: 'Wren\'s letter says a man with no memory guards a glowing koi high in the Misty Highlands.',
     objectives: [
       { kind: 'visit', map: 'highlands', text: 'Travel to the Misty Highlands' },
       { kind: 'talk', npc: 'keeper', dialog: 'm7_keeper', text: 'Find the Keeper' },
-      { kind: 'rod', tier: 2, text: 'Own a Fisherman\'s Rod or better' },
+      { kind: 'rod', tier: 3, text: 'Own a Fisherman\'s Rod or better' },
       { kind: 'catch', count: 1, fish: 'lumen_koi', text: 'Catch the Lumen Koi in the Echo Tarn at night' }
     ], rewards: { coins: 400, items: { lumen_scale: 1, letter_5: 1 } } },
   { id: 'm8', type: 'main', title: 'Light the Tide', giver: 'brask', requires: ['m7'], auto: true,
@@ -116,6 +130,24 @@ export const QUESTS = [
     desc: 'Deliver a Fog Cod to Captain Brask. They appear in fog or rain, in autumn and winter.',
     objectives: [{ kind: 'deliver', npc: 'brask', fish: 'fog_cod', text: 'Give Brask a Fog Cod' }],
     rewards: { coins: 250, hearts: { brask: 12 } } },
+  { id: 'r_bram_bream', type: 'request', title: 'Bread and Bream', giver: 'bram', requires: ['m2'],
+    offer: [{ s: 'bram', t: 'I want to bake a fish pie like Elsie used to make. Bring me a Golden Bream from the Sunlit Coast?' }],
+    desc: 'Deliver a Golden Bream to Bram.', objectives: [{ kind: 'deliver', npc: 'bram', fish: 'sea_bream', text: 'Give Bram a Golden Bream' }],
+    rewards: { coins: 200, hearts: { bram: 12 } } },
+  { id: 'r_rosa_trout', type: 'request', title: 'A Get-Well Gift', giver: 'rosa', requires: ['m2'],
+    offer: [{ s: 'rosa', t: 'Old Mrs. Hale is sick and craves Rainbow Trout soup. Could you catch one in Whispering Woods?' }],
+    desc: 'Deliver a Rainbow Trout to Rosa.', objectives: [{ kind: 'deliver', npc: 'rosa', fish: 'rainbow_trout', text: 'Give Rosa a Rainbow Trout' }],
+    rewards: { coins: 160, hearts: { rosa: 12 } } },
+  { id: 's_lena_rumors', type: 'side', title: 'Chasing Rumours', giver: 'lena', requires: ['m2'],
+    offer: [{ s: 'lena', t: 'Prove my rumours right! Catch a Harbor Seahorse at night by the docks. Then my gossip becomes history.' }],
+    desc: 'Catch a Harbor Seahorse (evening or night, Tidehaven).',
+    objectives: [{ kind: 'catch', count: 1, fish: 'harbor_seahorse', text: 'Catch a Harbor Seahorse' }, { kind: 'talk', npc: 'lena', dialog: 's_lena_done', text: 'Tell Lena' }],
+    rewards: { coins: 250, hearts: { lena: 10 } } },
+  { id: 's_ezra_paint', type: 'side', title: 'Colours of the Sea', giver: 'ezra', requires: ['m3'],
+    offer: [{ s: 'ezra', t: 'I want to paint living colour, not just stone. Could you catch me a Sunset Parrotfish and a Coral Wrasse? I only need to look at them.' }],
+    desc: 'Catch a Sunset Parrotfish and a Coral Wrasse for Ezra to paint.',
+    objectives: [{ kind: 'catch', count: 1, fish: 'sunset_parrotfish', text: 'Catch a Sunset Parrotfish' }, { kind: 'catch', count: 1, fish: 'coral_wrasse', text: 'Catch a Coral Wrasse' }, { kind: 'talk', npc: 'ezra', dialog: 's_ezra_done', text: 'Show them to Ezra' }],
+    rewards: { coins: 300, furniture: ['painting_sea'], hearts: { ezra: 12 } } },
   { id: 'r_keeper_salmon', type: 'request', title: 'A Taste of Home', giver: 'keeper', requires: ['m7'],
     offer: [{ s: 'keeper', t: 'I remember a taste... silver fish, cooked over a harbor fire. Could you bring me a Silver Sardine?' }],
     desc: 'Bring the Keeper a Silver Sardine from Tidehaven.',
@@ -223,6 +255,59 @@ export const DIALOGS = {
         { s: 'mira', t: 'Liar. But fine. Whatever it is, I\'m here when you\'re ready.' }] }
     ] }
   ],
+  m2b_mayor: [
+    { s: 'narrator', t: 'A small crowd fills Market Square. Mayor Pike climbs onto a crate and clears his throat.' },
+    { s: 'mayor', t: 'Citizens of Tidehaven! I bring GLORIOUS news!' },
+    { s: 'mayor', t: 'The Brinewell Company will buy our harbor and build a modern marina! Jobs! Tourists! Shiny things!' },
+    { s: 'mayor', t: 'Of course, certain... outdated structures must go. Like that dreadful dark lighthouse. Demolition begins at the end of winter.' },
+    { s: 'narrator', t: 'The square goes silent. Somewhere, a gull drops a fish.' },
+    { choices: [
+      { t: 'You cannot just tear down the lighthouse!', set: { opposed_mayor: true }, hearts: { mayor: -2, mira: 3 }, then: [{ s: 'mayor', t: 'I can, young newcomer, and I will. Unless this town proves the harbor still has a heart. Which it does not.' }] },
+      { t: 'Why does the town need to sell?', hearts: { mayor: 3 }, then: [{ s: 'mayor', t: 'Because the boats are old, the young people are leaving, and the coffers are empty! Somebody has to make hard choices.' }] }
+    ] },
+    { s: 'mayor', t: 'Good day! Cake is available at the bakery. I paid for it. With town money.' }
+  ],
+  m2b_mira: [
+    { s: 'mira', t: 'Did you HEAR him? Tear down the lighthouse? My father\'s lighthouse?' },
+    { s: 'mira', t: 'And Brask just stood there. Of course she did. She probably wants it gone. One less reminder of what she did.' },
+    { s: 'mira', t: 'I am not letting this happen, {name}. Not without a fight.' }
+  ],
+  m2b_brask: [
+    { s: 'brask', t: '...You want to know if I will fight the Mayor.' },
+    { s: 'brask', t: 'I have no right to defend that lighthouse. It went dark on my watch.' },
+    { s: 'brask', t: 'But Wren believed in it. Maybe her letters can do what I cannot. Have you looked in her desk yet?' }
+  ],
+  m6b_rosa: [
+    { s: 'narrator', t: 'Thunder shakes the windows. Rosa is pacing the clinic, soaked to the bone.' },
+    { s: 'rosa', t: '{name}! Pip is gone! He left a note: "Going to catch a seahorse for {name}. Back before the rain."' },
+    { s: 'rosa', t: 'He went to the West Pier. In THIS. Twelve years ago it was exactly like this. Exactly like this!' },
+    { choices: [
+      { t: 'I will find him. Stay here.', hearts: { rosa: 5 }, then: [{ s: 'rosa', t: 'Please. Please bring him home.' }] },
+      { t: 'Get Brask. I am going now!', set: { called_brask: true }, then: [{ s: 'rosa', t: 'Go! I will run to the harbor office!' }] }
+    ] }
+  ],
+  m6b_pip: [
+    { s: 'narrator', t: 'At the end of the pier, a small shape clings to a post as waves crash over the planks.' },
+    { s: 'pip', t: '{name}?! I... I caught a seahorse but then the waves came and I got scared and I could not move...' },
+    { s: 'player', t: 'I have you. Hold on to me. We are going home.' },
+    { s: 'narrator', t: 'Step by step, you carry Pip back along the shaking pier. Behind you, the dark lighthouse stands useless against the storm.' },
+    { s: 'pip', t: 'If the lighthouse was lit, I would have seen the way back...' }
+  ],
+  m6b_brask: [
+    { s: 'narrator', t: 'Half the village has gathered at the harbor office. Mira, Rosa, Bram, even the Mayor.' },
+    { s: 'brask', t: 'Thank the tides. Pip is safe.' },
+    { s: 'brask', t: '...No. I am done hiding. Everyone should hear this.' },
+    { s: 'brask', t: 'Twelve years ago I did NOT send Tomas Reed into the storm. I begged him to stay. He went to find a lost child. Little Pip.' },
+    { s: 'brask', t: 'He asked me to keep the lamp burning so he could follow it home. And I failed. The lamp went out on my watch.' },
+    { s: 'mira', t: '...You let me hate you for twelve years. Why?!' },
+    { s: 'brask', t: 'Because hating me was easier than hating him for leaving you. You were nine, Mira.' },
+    { cond: 'told_mira', s: 'mira', t: 'And {name} says he might still be alive. Up in the Highlands. Is that true?' },
+    { cond: '!told_mira', s: 'player', t: 'There is something else. Grandma Wren believed Tomas survived. He might be in the Misty Highlands.' },
+    { s: 'mira', t: '...Then go. Find him. Please.' },
+    { s: 'mayor', t: '*ahem* Perhaps... the demolition can wait until this is settled.' }
+  ],
+  s_lena_done: [{ s: 'lena', t: 'A real seahorse! I am writing this down. "Rumour confirmed by {name}." Here, a little reward.' }],
+  s_ezra_done: [{ s: 'ezra', t: 'Look at those colours. I could never invent these. Take this painting. It is the first one I made just for love.' }],
   m7_keeper: [
     { s: 'keeper', t: 'A traveller. It has been a long time since anyone climbed this high.' },
     { s: 'keeper', t: 'That scarf... A woman used to visit me wearing one just like it. Every spring.' },
@@ -269,6 +354,11 @@ export const DIALOGS = {
     { cond: 'empathy_mira', s: 'mira', t: '...Odile. I\'m sorry. For twelve years of glaring at you over fish.' },
     { cond: '!empathy_mira', s: 'mira', t: '...I can\'t forgive everything tonight. But I can stop hating. That\'s a start.' },
     { s: 'brask', t: 'That is more than I ever hoped for.' },
+    { s: 'mayor', t: 'I... I have seen enough. A harbor that brings its people home is worth more than any marina.' },
+    { cond: 'ezra_ally', s: 'ezra', t: 'Then this belongs in the sea. *rips the Brinewell contract in half*' },
+    { cond: '!ezra_ally', s: 'ezra', t: 'Mayor, there is something you should know about my paintings. Tomorrow. Tonight, we celebrate.' },
+    { s: 'mayor', t: 'The demolition is cancelled! The lighthouse stays! And I will personally fund a new choir.' },
+    { s: 'bram', t: 'A choir! Tomas, you will lead it again? Elsie would have loved this.' },
     { cond: 'pip_comforted', s: 'pip', t: 'Mister! You were the one who looked for me! THANK YOU! I became an angler because of you!' },
     { s: 'narrator', t: 'That night, the whole village gathers at the harbor. Lanterns float out over the water.' },
     { s: 'narrator', t: 'Somewhere, you are sure, Grandma Wren is smiling.' },

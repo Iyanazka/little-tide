@@ -183,6 +183,7 @@ const AMB = {
   harbor: () => {
     const b = noiseLoop(8, (t, x, s) => { s.lp += (x - s.lp) * 0.03; const w = 0.4 + 0.6 * Math.sin(Math.PI * t / 4) ** 2; return s.lp * w * 2; }, 3);
     for (const at of [1.5, 5.2]) { const g = new Float32Array(Math.floor(0.5 * SR)); for (let i = 0; i < g.length; i++) { const tt = i / SR; g[i] = Math.sin(2 * Math.PI * (1400 + 500 * Math.sin(tt * 30)) * tt) * Math.exp(-tt * 6) * 0.06; } mixIn(b, g, at, 1); }
+    mixIn(b, bell(mtof(64), 2.5, 1.2), 3.2, 0.05);
     return b;
   },
   forest: () => {
@@ -196,11 +197,20 @@ const AMB = {
     }
     return b;
   },
-  lake: () => noiseLoop(8, (t, x, s) => { s.lp += (x - s.lp) * 0.015; const c = (Math.floor(t * 9) % 3 === 0) ? Math.sin(2 * Math.PI * 4400 * t) * 0.012 * Math.sin(Math.PI * (t * 9 % 1)) : 0; return s.lp * 0.7 + c; }, 5),
-  wind: () => noiseLoop(8, (t, x, s) => { const cut = 0.01 + 0.03 * (0.5 + 0.5 * Math.sin(t * Math.PI / 4)); s.lp += (x - s.lp) * cut; s.lp2 += (s.lp - s.lp2) * 0.3; return s.lp2 * 4; }, 6),
+  lake: () => {
+    const b = noiseLoop(8, (t, x, s) => { s.lp += (x - s.lp) * 0.015; return s.lp * 0.7; }, 5);
+    for (const at of [0.8, 1.1, 3.9, 5.6, 5.85]) mixIn(b, sfxRender(0.18, (t) => Math.sin(2 * Math.PI * (180 + Math.sin(t * 90) * 40) * t) * Math.exp(-t * 14) * 0.25), at, 1);
+    return b;
+  },
+  wind: () => noiseLoop(8, (t, x, s) => { const cut = 0.01 + 0.03 * (0.5 + 0.5 * Math.sin(t * Math.PI / 4)); s.lp += (x - s.lp) * cut; s.lp2 += (s.lp - s.lp2) * 0.3; s.hp = 0.98 * (s.hp + x * 0.02); return s.lp2 * 4 + s.hp * 0.15; }, 6),
   rain: () => noiseLoop(6, (t, x, s, r) => { s.hp = 0.7 * (s.hp + x - s.prev); s.prev = x; s.lp += (s.hp - s.lp) * 0.5; const drop = r() < 0.002 ? (r() * 2 - 1) * 0.6 : 0; return s.lp * 0.45 + drop; }, 7),
   night: () => noiseLoop(8, (t, x, s) => { s.lp += (x - s.lp) * 0.01; const ch = Math.floor(t * 2.5) % 2 === 0 ? Math.sin(2 * Math.PI * 4600 * t) * 0.02 * (Math.sin(2 * Math.PI * 30 * t) > 0 ? 1 : 0) : 0; return s.lp * 0.5 + ch; }, 8),
-  indoor: () => noiseLoop(6, (t, x, s) => { s.lp += (x - s.lp) * 0.008; return s.lp * 0.4 + (Math.floor(t) !== Math.floor(t - 1 / SR) ? 0.02 : 0); }, 9),
+  indoor: () => noiseLoop(6, (t, x, s, r) => {
+    s.lp += (x - s.lp) * 0.04;
+    const crackle = r() < 0.0025 ? (r() * 2 - 1) * 0.5 : 0;
+    const ph = t % 1, tick = ph < 0.004 ? Math.sin(2 * Math.PI * 2600 * ph) * 0.12 : 0;
+    return s.lp * 0.35 + crackle + tick;
+  }, 9),
 };
 
 // ---------- sfx ----------
@@ -229,6 +239,21 @@ const SFX = {
   bubble: () => sfxRender(0.12, (t) => Math.sin(2 * Math.PI * (400 + t * 3000) * t) * Math.exp(-t * 30) * 0.25),
   door: () => sfxRender(0.3, (t, x, s) => { s.lp += (x - s.lp) * 0.1; return s.lp * Math.exp(-t * 12) + Math.sin(2 * Math.PI * 140 * t) * Math.exp(-t * 15) * 0.4; }),
   step: () => sfxRender(0.06, (t, x, s) => { s.lp += (x - s.lp) * 0.2; return s.lp * Math.exp(-t * 60) * 0.5; }),
+  step_grass: () => sfxRender(0.11, (t, x, s) => { s.hp = 0.6 * (s.hp + x - s.prev); s.prev = x; return s.hp * Math.exp(-t * 35) * 0.5 * Math.min(1, t * 200); }, 21),
+  step_dirt: () => sfxRender(0.09, (t, x, s) => { s.lp += (x - s.lp) * 0.35; return s.lp * Math.exp(-t * 45) * 0.9; }, 22),
+  step_sand: () => sfxRender(0.13, (t, x, s, r) => { s.lp += (x - s.lp) * 0.5; return s.lp * Math.exp(-t * 28) * (r() < 0.3 ? 1 : 0.4) * 0.8; }, 23),
+  step_wood: () => sfxRender(0.14, (t, x, s) => { s.lp += (x - s.lp) * 0.15; return s.lp * Math.exp(-t * 50) * 0.8 + Math.sin(2 * Math.PI * 180 * t) * Math.exp(-t * 40) * 0.35 + Math.sin(2 * Math.PI * 340 * t) * Math.exp(-t * 60) * 0.12; }, 24),
+  step_stone: () => sfxRender(0.07, (t, x, s) => { s.hp = 0.5 * (s.hp + x - s.prev); s.prev = x; return s.hp * Math.exp(-t * 80) * 0.7 + Math.sin(2 * Math.PI * 1400 * t) * Math.exp(-t * 120) * 0.08; }, 25),
+  step_snow: () => sfxRender(0.16, (t, x, s, r) => { s.lp += (x - s.lp) * 0.25; return s.lp * Math.exp(-t * 20) * (r() < 0.5 ? 1 : 0.2) * 0.9; }, 26),
+  step_soft: () => sfxRender(0.1, (t, x, s) => { s.lp += (x - s.lp) * 0.06; return s.lp * Math.exp(-t * 40) * 1.2; }, 27),
+  rustle: () => sfxRender(0.35, (t, x, s, r) => { s.hp = 0.7 * (s.hp + x - s.prev); s.prev = x; const e = Math.sin(Math.PI * t / 0.35) * (0.6 + 0.4 * Math.sin(t * 90)); return s.hp * e * 0.45 * (r() < 0.6 ? 1 : 0.3); }, 28),
+  meow: () => sfxRender(0.5, (t) => { const f = 700 + Math.sin(Math.PI * t / 0.5) * 380 - t * 300; const e = Math.sin(Math.PI * Math.min(1, t / 0.5)) ; return (Math.sin(2 * Math.PI * f * t) * 0.5 + Math.sin(4 * Math.PI * f * t) * 0.2 + Math.sin(6 * Math.PI * f * t) * 0.08) * e * 0.35; }),
+  cluck: () => { const b = new Float32Array(Math.floor(0.4 * SR)); for (const at of [0, 0.12, 0.22]) mixIn(b, sfxRender(0.08, (t) => Math.sin(2 * Math.PI * (900 - t * 3000) * t) * Math.exp(-t * 40) * 0.4), at, 1); return b; },
+  gull: () => sfxRender(0.6, (t) => { const f = 1500 + Math.sin(t * 30) * 300 - t * 600; return Math.sin(2 * Math.PI * f * t) * Math.sin(Math.PI * t / 0.6) * (0.5 + 0.5 * Math.sin(t * 60)) * 0.18; }),
+  fire: () => sfxRender(1.2, (t, x, s, r) => { s.lp += (x - s.lp) * 0.05; const pop = r() < 0.004 ? (r() * 2 - 1) : 0; return s.lp * 0.6 + pop * 0.7; }, 29),
+  page: () => sfxRender(0.3, (t, x, s) => { s.hp = 0.8 * (s.hp + x - s.prev); s.prev = x; return s.hp * Math.sin(Math.PI * t / 0.3) * 0.35; }, 30),
+  sizzle: () => sfxRender(1.2, (t, x, s, r) => { s.hp = 0.9 * (s.hp + x - s.prev); s.prev = x; return s.hp * Math.min(1, t * 10) * Math.min(1, (1.2 - t) * 3) * 0.3 * (0.7 + 0.3 * Math.sin(t * 70)) + (r() < 0.003 ? 0.3 : 0); }, 31),
+  tick: () => { const b = new Float32Array(Math.floor(1.1 * SR)); for (const at of [0, 0.5]) mixIn(b, sfxRender(0.03, (t) => Math.sin(2 * Math.PI * 2400 * t) * Math.exp(-t * 200) * 0.3), at, 1); return b; },
   sleep: () => { const b = new Float32Array(Math.floor(2.4 * SR)); [79, 76, 72, 67].forEach((m, i) => mixIn(b, bell(mtof(m), 1.5, 2), i * 0.3, 0.3)); return b; },
   secret: () => { const b = new Float32Array(Math.floor(1.6 * SR)); [76, 80, 83, 88, 91].forEach((m, i) => mixIn(b, bell(mtof(m), 1.2, 2.5), i * 0.12, 0.25)); return b; },
 };

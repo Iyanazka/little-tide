@@ -16,14 +16,20 @@ const COLS = 16, ROWS = 3;
 function grass(p, r, base, dark, variant) {
   const rm = ramp(base);
   p.rect(0, 0, 16, 16, rm[2]);
-  for (let i = 0; i < 26; i++) p.px(r() * 16, r() * 16, r() < 0.5 ? rm[1] : rm[3]);
-  const blades = variant === 2 ? 9 : 6;
-  for (let i = 0; i < blades; i++) {
-    const x = (r() * 15) | 0, y = 2 + ((r() * 13) | 0);
-    p.px(x, y, rm[1]); p.px(x + 1, y - 1, rm[1]); p.px(x - 1, y - 1, shade(rm[1], -0.1));
-    p.px(x, y - 1, rm[3]);
+  // soft tonal clumps
+  for (let i = 0; i < 5; i++) {
+    const cx = r() * 16, cy = r() * 16, rad = 2 + r() * 3, c = r() < 0.5 ? rm[1] : rm[3];
+    for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) if (x * x + y * y <= rad * rad && r() < 0.55) p.px((cx + x + 16) % 16, (cy + y + 16) % 16, c);
   }
-  if (variant === 1) for (let i = 0; i < 3; i++) { const x = r() * 14 + 1, y = r() * 14 + 1; p.px(x, y, rm[4]); }
+  for (let i = 0; i < 18; i++) p.px(r() * 16, r() * 16, r() < 0.5 ? rm[1] : rm[3]);
+  // grass blades: dark root, light tip
+  const blades = variant === 2 ? 14 : 9;
+  for (let i = 0; i < blades; i++) {
+    const x = (r() * 15) | 0, y = 3 + ((r() * 12) | 0), hgt = 2 + ((r() * 2) | 0), lean = r() < 0.5 ? -1 : 1;
+    for (let k = 0; k < hgt; k++) p.px(x + (k === hgt - 1 ? lean : 0), y - k, k === 0 ? rm[0] : k === hgt - 1 ? rm[4] : rm[1]);
+  }
+  if (variant === 1) for (let i = 0; i < 4; i++) { const x = r() * 14 + 1, y = r() * 14 + 1; p.px(x, y, rm[4]); p.px(x + 1, y + 1, rm[3]); }
+  if (variant === 2) for (let i = 0; i < 2; i++) { const x = r() * 13 + 1, y = r() * 13 + 1; p.px(x, y, '#9a8a6a'); p.px(x + 1, y, '#c8b890'); }
   void dark;
 }
 

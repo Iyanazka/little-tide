@@ -6,6 +6,7 @@ import { pickFish } from './fishing.js';
 import { isNight, effectiveWeather } from '../core/clock.js';
 import { HAND } from '../art/characters.js';
 import { Panels } from '../ui/panels.js';
+import { drawRodWorld } from '../art/rodArt.js';
 
 const DIRV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
@@ -28,10 +29,12 @@ export class FishingController {
     const p = this.scene.player, d = this.scene.facing;
     const fr = this.state === 'charge' ? 6 : 7;
     const [hx, hy] = HAND[d][fr];
-    const ox = p.x - 8 + hx, oy = p.y - 24 + hy;
-    const tips = { down: [5, 10], up: [-4, -14], left: [-13, -6], right: [13, -6] };
-    const wind = { down: [6, -14], up: [-6, -10], left: [10, -12], right: [-10, -12] };
-    const t = this.state === 'charge' ? wind[d] : tips[d];
+    const ox = p.x - 10 + hx, oy = p.y - 32 + hy;
+    const tips = { down: [0.4, 0.8], up: [-0.3, -1], left: [-0.95, -0.45], right: [0.95, -0.45] };
+    const wind = { down: [0.4, -1], up: [-0.45, -0.8], left: [0.7, -0.8], right: [-0.7, -0.8] };
+    const L = gear().rod.len || 14;
+    const v = this.state === 'charge' ? wind[d] : tips[d];
+    const t = [Math.round(v[0] * L), Math.round(v[1] * L)];
     return { hand: [ox, oy], tip: [ox + t[0], oy + t[1]] };
   }
   start() {
@@ -45,15 +48,13 @@ export class FishingController {
     if (this.state === 'idle') { this.mark.setVisible(false); return; }
     const { hand, tip } = this.rodTip();
     // rod
-    this.g.lineStyle(1, Phaser.Display.Color.HexStringToColor(gear().rod.color).color, 1);
-    this.g.lineBetween(hand[0], hand[1], tip[0], tip[1]);
-    this.g.fillStyle(0x3a2630, 1); this.g.fillRect(hand[0] - 1, hand[1] - 1, 2, 2);
+    drawRodWorld(this.g, gear().rod, hand, tip, sc.time.now);
 
     if (this.state === 'charge') {
       this.power += this.pdir * d * 1.1;
       if (this.power >= 1) { this.power = 1; this.pdir = -1; }
       if (this.power <= 0) { this.power = 0; this.pdir = 1; }
-      const p = sc.player, bx = p.x - 12, by = p.y - 34;
+      const p = sc.player, bx = p.x - 12, by = p.y - 42;
       this.ui.fillStyle(0x22192c, 1).fillRect(bx - 1, by - 1, 26, 6);
       this.ui.fillStyle(0xf7e8c8, 1).fillRect(bx, by, 24, 4);
       const c = this.power > 0.85 ? 0x5ab04a : this.power > 0.5 ? 0xf0c040 : 0xe07a4a;
@@ -76,7 +77,7 @@ export class FishingController {
       }
       this.bobber.setPosition(Math.round(b.x), Math.round(b.y) + 3).setVisible(true);
       // fishing line with sag
-      this.g.lineStyle(1, 0xf4f0e8, 0.85);
+      this.g.lineStyle(1, parseInt(gear().rod.look.line.slice(1), 16), 0.85);
       const sag = this.state === 'cast' ? 0 : (this.state === 'reel' ? 1 : 6);
       let px = tip[0], py = tip[1];
       for (let i = 1; i <= 12; i++) {
@@ -97,7 +98,7 @@ export class FishingController {
         if (G.settings.shake) sc.cameras.main.shake(120, 0.002);
       }
     } else if (this.state === 'bite') {
-      this.mark.setPosition(sc.player.x, sc.player.y - 32 + Math.sin(sc.time.now / 50));
+      this.mark.setPosition(sc.player.x, sc.player.y - 42 + Math.sin(sc.time.now / 50));
       this.biteT -= dt;
       if (Input.justPressed('fish') || Input.justPressed('interact')) { Input.consume('fish'); Input.consume('interact'); this.hook(); }
       else if (this.biteT <= 0) { this.mark.setVisible(false); this.reelIn('Too slow! The fish stole your bait.'); }
@@ -165,7 +166,7 @@ export class FishingController {
     G.audio.sfx('splash');
     this.clear();
     sc.tweens.add({ targets: f, x: sc.player.x, duration: 450, ease: 'Linear' });
-    sc.tweens.add({ targets: f, y: sc.player.y - 40, duration: 220, ease: 'Quad.easeOut', yoyo: false, onComplete: () => sc.tweens.add({ targets: f, y: sc.player.y - 26, duration: 230, ease: 'Quad.easeIn' }) });
+    sc.tweens.add({ targets: f, y: sc.player.y - 48, duration: 220, ease: 'Quad.easeOut', yoyo: false, onComplete: () => sc.tweens.add({ targets: f, y: sc.player.y - 34, duration: 230, ease: 'Quad.easeIn' }) });
     await new Promise((r) => sc.time.delayedCall(480, r));
     G.audio.sfx('catch');
     sc.player.setFrame(sc.dirRow() * 9 + 6);

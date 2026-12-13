@@ -65,7 +65,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; }
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #hud > * { pointer-events: auto; }
-.hud-left { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; }
+.hud-left { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .hud-right { position: absolute; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .chip { padding: .2em .55em; display: flex; align-items: center; gap: .4em; font-size: .9em; }
 .energy { width: 7.5em; height: .75em; background: #3a2630; border: 2px solid #1d1220; position: relative; }
@@ -170,3 +170,15 @@ button { font-family: inherit; font-size: inherit; color: inherit; }
 #banner .v { font-size: 1.5em; font-weight: 700; }
 #fade { position: fixed; inset: 0; background: #0e0a14; opacity: 0; pointer-events: none; transition: opacity .45s; z-index: 50; }
 #fade.on { opacity: 1; }
+
+.maplabel { position: absolute; transform: translate(-50%, -50%); font-size: .62em; background: rgba(255, 246, 220, .9); border: 2px solid #4e3024; padding: 0 .3em; white-space: nowrap; pointer-events: none; color: #3a2630; }
+.maplabel.you { background: #d9453a; color: #fff; font-weight: 700; z-index: 2; animation: blink 1.2s infinite; }
+.areachip { font-size: .72em; padding: .2em .5em; text-align: right; max-width: 14em; }
+.areachip b { display: block; color: #ffd27a; font-weight: 600; }
+.minimap { width: 120px; image-rendering: pixelated; border: 3px solid #1d1220; display: block; background: #2a5a8a; cursor: pointer; }
+.mmwrap { position: relative; }
+.mmwrap i { position: absolute; width: 5px; height: 5px; background: #ff3a2a; border: 1px solid #fff; transform: translate(-50%, -50%); animation: blink 1s infinite; }
+.step-title { font-size: 1.1em; font-weight: 700; color: var(--wood); }
+.name-big { font-size: 1.4em !important; text-align: center; letter-spacing: .05em; }
+.err { color: var(--bad); font-size: .85em; min-height: 1.2em; }
+@media (max-height: 420px) { .minimap { width: 84px; } }

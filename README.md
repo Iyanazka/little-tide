@@ -20,13 +20,16 @@ You arrive in Tidehaven to take over Grandma Wren's cottage, fish across five is
 
 ## Features
 - 5 explorable maps (Tidehaven Village, Whispering Woods, Moonlight Lake, Sunlit Coast, Misty Highlands) plus your cottage interior, built as Phaser tilemaps with collision layers, animated water and waterfalls, swaying trees and seasonal palettes.
-- 39 fish species with rarity, habitat, season, weather and time preferences, sizes, records and an encyclopedia with silhouettes.
+- 56 fish species with distinct body shapes (puffers, angelfish, rays, sharks, seahorses, anglerfish, eels...) with rarity, habitat, season, weather and time preferences, sizes, records and an encyclopedia with silhouettes.
 - Full fishing loop: charge and cast, bobber and line, nibbles and bites, a timing/tension minigame whose difficulty depends on the fish, weather and your gear.
-- 5 rods and 5 upgrade tracks, fish market, tackle shop, carpenter (furniture, aquarium decor, home and tank upgrades), shipping bin, boat travel with fares.
-- 10 NPCs with personalities, schedules, friendship hearts, gifts and heart events.
-- 8-chapter main story with dialogue choices that change the ending, plus side quests, NPC requests, challenges, collection, exploration and hidden quests. Five letters from Grandma Wren to collect.
+- 9 rods, each with its own look in the shop and in your hands (bamboo, fiberglass, carbon, coral, a glowing Lumen Rod...), 5 upgrade tracks, fish market, tackle shop, carpenter (furniture, aquarium decor, home and tank upgrades), shipping bin, boat travel with fares.
+- 15 NPCs (baker, innkeeper, mayor, nurse, painter and more) with personalities, schedules, friendship hearts, gifts and heart events.
+- 10-chapter main story (including the Mayor's demolition plan and a storm-night rescue) with dialogue choices that change the ending, plus side quests, NPC requests, challenges, collection, exploration and hidden quests. Five letters from Grandma Wren to collect.
 - Day/night cycle with dynamic lighting and lantern glow, 4 seasons, 5 weather types (rain, snow, storms with lightning, fog), fireflies, falling leaves.
-- Aquarium with live swimming fish and decorations, decoratable home with furniture slots, bed to sleep and save.
+- Explorable cottage: sleep, cook fish on the stove for energy, warm up by the fireplace, read books, tune the radio, change clothes at the wardrobe, pet Mochi the cat, aquarium and furniture slots.
+- Busy village with a bakery, inn, town hall, clinic, market stalls, gardens, cats, chickens and seagulls.
+- Surface-aware footsteps (grass, sand, wood, stone, snow), rustling tall grass, per-location ambience.
+- HUD minimap and location name, plus a labelled map with a "You" marker.
 - Easter eggs and secrets on every island.
 - Synthesized original music (8 tracks), ambience and sound effects played through Howler.js, with volume settings.
 - Autosaves to IndexedDB (falls back to localStorage).

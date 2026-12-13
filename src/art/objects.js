@@ -34,6 +34,7 @@ const DRAW = {
   oak(g, p, b, r) {
     const bare = b.season === 3;
     trunk(p, 13, 30, 6, 16, b.trunk);
+    p.line(12, 45, 10, 46, b.trunk); p.line(19, 45, 21, 46, b.trunk);
     if (bare) {
       const tc = shade(b.trunk, -0.1);
       p.line(16, 32, 8, 16, tc); p.line(16, 30, 24, 14, tc); p.line(16, 30, 16, 8, tc);
@@ -42,13 +43,12 @@ const DRAW = {
       return;
     }
     const rm = leafRamp(b, r);
-    p.blob(16, 21, 12, 10, rm, r, { noise: 0.5 });
-    p.blob(9, 22, 7, 7, rm, r, { noise: 0.5 });
-    p.blob(23, 22, 7, 7, rm, r, { noise: 0.5 });
-    p.blob(16, 12, 9, 8, rm, r, { noise: 0.5 });
-    for (let i = 0; i < 9; i++) p.px(8 + r() * 16, 8 + r() * 14, rm[4]);
-    if (b.season === 1 && r() < 0.5) for (let i = 0; i < 5; i++) p.px(7 + r() * 18, 12 + r() * 14, '#e0453a');
-    if (b.season === 0 && r() < 0.6) for (let i = 0; i < 6; i++) p.px(7 + r() * 18, 8 + r() * 18, '#ffd2e6');
+    for (const [x, y, rx, ry] of [[16, 23, 12, 9], [8, 24, 7, 6], [24, 24, 7, 6], [16, 14, 10, 8], [10, 16, 6, 6], [22, 16, 6, 6], [16, 7, 7, 5]]) p.blob(x, y, rx, ry, rm, r, { noise: 0.55 });
+    // leaf clusters: small highlight arcs and shadow pockets
+    for (let i = 0; i < 16; i++) { const x = 6 + r() * 20, y = 4 + r() * 22; p.px(x, y, rm[4]); p.px(x + 1, y, rm[3]); p.px(x, y + 1, rm[3]); }
+    for (let i = 0; i < 10; i++) { const x = 6 + r() * 20, y = 16 + r() * 12; p.px(x, y, rm[0]); }
+    if (b.season === 1 && r() < 0.5) for (let i = 0; i < 6; i++) { const x = 7 + r() * 18, y = 12 + r() * 14; p.px(x, y, '#e0453a'); p.px(x, y - 1, '#ff8a7a'); }
+    if (b.season === 0 && r() < 0.6) for (let i = 0; i < 8; i++) p.px(7 + r() * 18, 6 + r() * 18, '#ffd2e6');
   },
   pine(g, p, b, r) {
     trunk(p, 14, 38, 4, 9, b.trunk);
@@ -338,6 +338,167 @@ const DRAW = {
     p.rect(15, 6, 18, 4, '#b8403a'); p.rect(18, 3, 12, 3, '#c8463e'); p.rect(22, 0, 4, 3, '#3a3446');
   },
   house(g, p, b, r, f, opt) { building(p, b, r, opt); },
+  // ---------- interior ----------
+  nightstand(g, p, b, r) {
+    const w = ramp('#9a6a42');
+    p.rect(2, 10, 12, 12, w[2]); p.hline(2, 10, 12, w[4]); p.hline(2, 15, 12, w[1]); p.rect(7, 12, 2, 1, '#e0c060'); p.rect(7, 17, 2, 1, '#e0c060');
+    p.rect(3, 22, 2, 2, w[0]); p.rect(11, 22, 2, 2, w[0]);
+    p.rect(6, 6, 4, 4, '#c8a060'); p.rect(4, 1, 8, 5, '#f0d8a0'); p.hline(4, 1, 8, '#fff0c8'); p.hline(4, 5, 8, '#d0b078');
+  },
+  wardrobe(g, p, b, r) {
+    const w = ramp('#7a4e34');
+    p.rect(1, 2, 14, 28, w[2]); p.rect(1, 2, 14, 2, w[4]); p.vline(8, 4, 26, w[0]);
+    p.rect(2, 5, 5, 23, w[3]); p.rect(9, 5, 5, 23, w[1]);
+    p.rect(3, 7, 3, 12, '#c8e0f0'); p.px(3, 8, '#ffffff'); p.px(4, 9, '#ffffff');
+    p.px(7, 16, '#e0c060'); p.px(9, 16, '#e0c060'); p.rect(1, 29, 14, 2, w[0]);
+  },
+  fireplace(g, p, b, r, f) {
+    const st = ramp('#9a8a80');
+    p.rect(0, 2, 32, 30, st[2]);
+    for (let y = 2; y < 32; y += 4) for (let x = (y / 4) % 2 * 4; x < 32; x += 8) { p.rect(x, y, 7, 3, st[3]); p.hline(x, y + 3, 7, st[1]); }
+    p.rect(0, 2, 32, 3, '#7a4e34'); p.hline(0, 2, 32, '#a87048');
+    p.rect(7, 12, 18, 18, '#1d1418'); p.rect(8, 13, 16, 2, '#2a1e22');
+    p.rect(9, 26, 14, 2, '#6a4a32'); p.line(10, 27, 21, 25, '#7a5a3a');
+    const fl = [['#ffd34a', '#ff8a2a', '#e0452a'], ['#fff08a', '#ffa03a', '#d9452a'], ['#ffd34a', '#ff7a2a', '#e8552a']][f % 3];
+    p.ellipse(16, 22, 6, 5 + (f % 2), fl[2]); p.ellipse(16, 23, 4, 4, fl[1]); p.ellipse(16 + (f === 1 ? 1 : 0), 24, 2, 2.5, fl[0]);
+    p.px(13 + f, 16, fl[1]); p.px(19 - f, 15, fl[0]);
+    p.rect(10, 5, 3, 5, '#c0453a'); p.rect(19, 6, 4, 4, '#3d92c6'); p.rect(14, 6, 3, 4, '#e0b040');
+  },
+  bookcase(g, p, b, r) {
+    const w = ramp('#6a4430');
+    p.rect(0, 0, 16, 32, w[1]); p.rect(1, 1, 14, 30, w[0]);
+    const cols = ['#c2524a', '#3d92c6', '#e0b040', '#5aa04a', '#8a5ab0', '#f2ead8', '#e07a4a'];
+    for (let sy = 2; sy < 28; sy += 7) {
+      let x = 2;
+      while (x < 14) { const bw = 1 + ((r() * 2) | 0), bh = 4 + ((r() * 2) | 0); const c = cols[(r() * cols.length) | 0]; p.rect(x, sy + 6 - bh, bw, bh, c); p.px(x, sy + 6 - bh, shade(c, 0.4)); x += bw + (r() < 0.2 ? 1 : 0); }
+      p.hline(1, sy + 6, 14, w[3]);
+    }
+  },
+  counter(g, p, b, r) {
+    const w = ramp('#b8885a');
+    p.rect(0, 6, 16, 18, w[2]); p.rect(0, 4, 16, 4, '#e8e0d0'); p.hline(0, 4, 16, '#ffffff'); p.hline(0, 7, 16, '#c8c0b0');
+    p.rect(2, 11, 5, 10, w[1]); p.rect(9, 11, 5, 10, w[1]); p.px(6, 15, '#e0c060'); p.px(9, 15, '#e0c060');
+    p.rect(3, 1, 3, 3, '#5aa04a'); p.px(4, 0, '#6ac05a'); p.rect(9, 2, 5, 2, '#e8e0d0'); p.px(10, 1, '#e8a040');
+  },
+  stove(g, p, b, r, f) {
+    p.rect(0, 8, 16, 24, '#3a3446'); p.rect(1, 9, 14, 22, '#4a4458'); p.rect(0, 6, 16, 3, '#5a5468');
+    p.rect(3, 18, 10, 9, '#2a2430'); p.rect(4, 19, 8, 7, f ? '#e86a3a' : '#3a2a2a'); p.hline(4, 19, 8, '#5a5468');
+    p.rect(2, 3, 6, 4, '#6a6a7a'); p.rect(2, 2, 6, 1, '#8a8a9a'); p.rect(10, 4, 5, 3, '#9a5a3a');
+    p.rect(1, 28, 14, 3, '#2a2430'); p.px(4, 12, '#e0c060'); p.px(8, 12, '#e0c060'); p.px(12, 12, '#e0c060');
+    if (f) { p.px(4, 0, 'rgba(255,255,255,0.6)'); p.px(5, 1, 'rgba(255,255,255,0.5)'); }
+  },
+  table(g, p, b, r) {
+    const w = ramp('#a87048');
+    p.rect(1, 4, 30, 12, w[2]); p.hline(1, 4, 30, w[4]); p.hline(1, 15, 30, w[0]);
+    p.rect(3, 16, 2, 6, w[1]); p.rect(27, 16, 2, 6, w[1]);
+    p.rect(8, 6, 16, 8, '#f4eedc'); p.hline(8, 6, 16, '#ffffff');
+    p.ellipse(12, 9, 3, 2, '#e8e0d0'); p.ellipse(20, 10, 2, 2, '#c87a4a'); p.rect(16, 7, 2, 4, '#3d92c6'); p.px(16, 6, '#e8453a');
+  },
+  chair(g, p, b, r) {
+    const w = ramp('#8a5a36');
+    p.rect(3, 2, 10, 8, w[2]); p.hline(3, 2, 10, w[4]); for (let x = 4; x < 13; x += 3) p.vline(x, 3, 6, w[1]);
+    p.rect(2, 10, 12, 4, w[3]); p.rect(3, 14, 2, 4, w[0]); p.rect(11, 14, 2, 4, w[0]);
+  },
+  radio(g, p, b, r, f) {
+    const w = ramp('#7a4e34');
+    p.rect(1, 10, 14, 8, w[2]); p.hline(1, 10, 14, w[4]); p.rect(3, 18, 2, 4, w[0]); p.rect(11, 18, 2, 4, w[0]);
+    p.rect(2, 3, 12, 8, '#c8a060'); p.rect(3, 4, 6, 6, '#4a3a2a'); for (let y = 5; y < 10; y += 2) p.hline(3, y, 6, '#6a5a48');
+    p.px(11, 5, '#e0453a'); p.px(12, 7, '#2a2a2a'); p.px(11, 8, '#2a2a2a');
+    if (f) { p.px(14, 1, '#ffffff'); p.px(13, 0, '#f0c040'); }
+  },
+  wallwindow(g, p, b, r) {
+    p.rect(1, 2, 14, 13, '#7a4e34'); p.rect(2, 3, 12, 11, '#8ec8e8'); p.rect(2, 3, 12, 4, '#c8ecff');
+    p.vline(8, 3, 11, '#f4efe6'); p.hline(2, 8, 12, '#f4efe6'); p.px(3, 4, '#ffffff'); p.px(4, 5, '#ffffff');
+    p.rect(0, 1, 16, 2, '#c2524a'); p.rect(0, 3, 2, 8, '#c2524a'); p.rect(14, 3, 2, 8, '#c2524a');
+  },
+  calendar(g, p, b, r) {
+    p.rect(3, 2, 10, 12, '#f4efe6'); p.rect(3, 2, 10, 3, '#c2524a'); p.px(5, 1, '#3a3446'); p.px(10, 1, '#3a3446');
+    for (let y = 6; y < 13; y += 2) for (let x = 4; x < 12; x += 2) p.px(x, y, '#8a8a9a');
+    p.px(8, 8, '#e0453a');
+  },
+  wallclock(g, p, b, r) {
+    p.ellipse(8, 7, 6, 6, '#7a4e34'); p.ellipse(8, 7, 4.5, 4.5, '#f4efe6'); p.vline(8, 4, 4, '#2a2230'); p.hline(8, 7, 3, '#2a2230'); p.rect(7, 13, 2, 3, '#7a4e34'); p.px(8, 15, '#e0c060');
+  },
+  pottedplant(g, p, b, r) {
+    p.rect(4, 17, 8, 7, '#b0603a'); p.hline(3, 17, 10, '#d0805a'); p.hline(4, 23, 8, '#8a4a2a');
+    const rm = ramp('#4f9a3f');
+    p.blob(8, 11, 6, 6, rm, r, { noise: 0.6 }); p.blob(5, 8, 3, 4, rm, r); p.blob(11, 7, 3, 4, rm, r);
+  },
+  cat(g, p, b, r, f) {
+    const c = ramp(b.catColor || '#e89a4a');
+    p.ellipse(8, 11, 5, 3.5, c[2]); p.ellipse(8, 10, 5, 2, c[3]);
+    p.ellipse(12, 7, 3.2, 3, c[2]); p.px(10, 4, c[2]); p.px(10, 3, c[2]); p.px(14, 4, c[2]); p.px(14, 3, c[2]); p.px(10, 4, '#f2a0a0');
+    p.px(11, 7, '#2a2230'); p.px(13, 7, '#2a2230'); p.px(12, 8, '#e88a8a');
+    const tw = f === 1 ? -1 : 0;
+    p.line(3, 10, 1, 6 + tw, c[1]); p.px(1, 5 + tw, c[3]);
+    p.rect(5, 13, 2, 2, c[1]); p.rect(9, 13, 2, 2, c[1]);
+    for (let x = 6; x < 10; x += 2) p.px(x, 9, c[1]);
+  },
+  chicken(g, p, b, r, f) {
+    p.ellipse(7, 9, 4.5, 3.5, '#f4efe6'); p.ellipse(6, 9, 3, 2, '#e0d8c8');
+    p.ellipse(11, 5 + (f ? 1 : 0), 2.5, 2.5, '#ffffff'); p.px(11, 2 + (f ? 1 : 0), '#e0453a'); p.px(12, 2 + (f ? 1 : 0), '#e0453a');
+    p.px(14, 5 + (f ? 1 : 0), '#f0a030'); p.px(12, 5 + (f ? 1 : 0), '#2a2230');
+    p.vline(6, 12, 3, '#f0a030'); p.vline(8, 12, 3, '#f0a030'); p.px(2, 7, '#e0d8c8'); p.px(2, 6, '#c8c0b0');
+  },
+  gull(g, p, b, r, f) {
+    if (f === 0) { p.ellipse(7, 8, 4, 2.5, '#ffffff'); p.rect(4, 6, 6, 2, '#c8ccd4'); p.ellipse(11, 6, 2, 2, '#ffffff'); p.px(13, 6, '#f0b030'); p.px(11, 5, '#2a2230'); p.vline(6, 10, 2, '#f0b030'); p.vline(8, 10, 2, '#f0b030'); }
+    else { p.line(1, 4, 7, 7, '#c8ccd4'); p.line(13, 4, 7, 7, '#c8ccd4'); p.ellipse(7, 8, 3, 2, '#ffffff'); p.px(10, 7, '#f0b030'); }
+  },
+  // ---------- town ----------
+  stall(g, p, b, r, f, opt) {
+    const w = ramp('#9a6a42'), aw = opt?.awning || '#d9453a';
+    p.rect(2, 8, 2, 22, w[1]); p.rect(28, 8, 2, 22, w[1]);
+    for (let x = 0; x < 32; x++) { const c = Math.floor(x / 4) % 2 ? aw : '#fff6e8'; p.vline(x, 2, 7, c); p.px(x, 9, Math.floor(x / 4) % 2 ? shade(aw, -0.3) : '#d9d0c0'); }
+    p.hline(0, 2, 32, shade(aw, 0.3));
+    p.rect(2, 20, 28, 9, w[2]); p.hline(2, 20, 28, w[4]); p.hline(2, 28, 28, w[0]);
+    const goods = opt?.goods || ['#e8453a', '#f0c040', '#5aa04a', '#e07a4a'];
+    for (let i = 0; i < 6; i++) { p.ellipse(6 + i * 4, 18, 2, 2, goods[i % goods.length]); p.px(5 + i * 4, 17, '#ffffff'); }
+    p.rect(4, 22, 7, 5, '#c8a060'); p.rect(21, 22, 7, 5, '#c8a060');
+  },
+  planter(g, p, b, r) {
+    const w = ramp('#8a5a36');
+    p.rect(1, 9, 14, 7, w[2]); p.hline(1, 9, 14, w[4]); p.hline(1, 15, 14, w[0]); p.rect(2, 8, 12, 2, '#5a3a24');
+    if (b.season === 3) { p.rect(2, 6, 12, 3, '#eef3f8'); return; }
+    for (let i = 0; i < 5; i++) { const x = 3 + i * 2.5, c = b.flowers[(r() * b.flowers.length) | 0]; p.vline(x, 4, 5, b.leafS); p.px(x, 3, c); p.px(x - 1, 3, c); p.px(x + 1, 3, c); p.px(x, 2, c); p.px(x, 3, '#fff6c0'); }
+  },
+  hedge(g, p, b, r) {
+    const rm = ramp(b.season === 3 ? '#9ab0a0' : mix(b.leaf2S, '#2f6a3a', 0.3));
+    p.rect(0, 3, 16, 12, rm[2]);
+    for (let i = 0; i < 26; i++) { const x = r() * 15, y = 3 + r() * 11; p.px(x, y, r() < 0.5 ? rm[3] : rm[1]); }
+    p.hline(0, 3, 16, rm[4]); p.hline(0, 14, 16, rm[0]);
+    if (b.season === 3) p.rect(0, 2, 16, 2, '#f2f6fa');
+  },
+  easel(g, p, b, r) {
+    p.line(4, 30, 8, 4, '#7a4e34'); p.line(14, 30, 10, 4, '#7a4e34'); p.line(9, 30, 9, 8, '#5a3a24');
+    p.rect(2, 6, 14, 12, '#f4efe6'); p.rect(3, 7, 12, 5, '#f0b878'); p.rect(3, 12, 12, 5, '#3d92c6'); p.rect(10, 8, 2, 7, '#f4efe6'); p.rect(10, 7, 2, 1, '#c8463e');
+    p.rect(1, 18, 16, 2, '#7a4e34');
+  },
+  mailbox(g, p, b, r) {
+    p.rect(7, 8, 2, 8, '#6a4a32'); p.rect(3, 2, 10, 7, '#3d6ab0'); p.hline(3, 2, 10, '#6a9ae0'); p.rect(12, 1, 1, 4, '#e0453a'); p.rect(12, 1, 3, 2, '#e0453a');
+  },
+  laundry(g, p, b, r) {
+    p.rect(1, 2, 2, 22, '#6a4a32'); p.rect(29, 2, 2, 22, '#6a4a32'); p.line(2, 4, 30, 5, '#e8e0d0');
+    const cs = ['#e0453a', '#f4efe6', '#3d92c6', '#f0c040'];
+    for (let i = 0; i < 4; i++) { p.rect(5 + i * 6, 5, 5, 7 + (i % 2) * 2, cs[i]); p.hline(5 + i * 6, 5, 5, shade(cs[i], 0.3)); }
+  },
+  fruittree(g, p, b, r) {
+    trunk(p, 13, 30, 6, 16, b.trunk);
+    if (b.season === 3) { const tc = shade(b.trunk, -0.1); p.line(16, 30, 8, 14, tc); p.line(16, 30, 24, 12, tc); p.line(16, 28, 16, 8, tc); for (let i = 0; i < 12; i++) p.px(6 + r() * 20, 6 + r() * 20, '#f2f6fa'); return; }
+    const rm = b.season === 0 ? ramp('#f0b8d0') : leafRamp(b, r);
+    p.blob(16, 19, 13, 11, rm, r, { noise: 0.55 }); p.blob(9, 21, 7, 7, rm, r, { noise: 0.5 }); p.blob(23, 21, 7, 7, rm, r, { noise: 0.5 }); p.blob(16, 11, 9, 7, rm, r, { noise: 0.5 });
+    const fc = b.season === 2 ? '#e06a2a' : b.season === 1 ? '#e0453a' : '#ffffff';
+    for (let i = 0; i < 9; i++) { const x = 7 + r() * 18, y = 10 + r() * 16; p.px(x, y, fc); p.px(x + 1, y, shade(fc, -0.3)); p.px(x, y - 1, shade(fc, 0.5)); }
+  },
+  bigoak(g, p, b, r) {
+    trunk(p, 20, 44, 8, 19, b.trunk);
+    p.line(18, 62, 14, 63, b.trunk); p.line(29, 62, 33, 63, b.trunk);
+    if (b.season === 3) { const tc = shade(b.trunk, -0.1); p.line(24, 46, 10, 20, tc); p.line(24, 44, 38, 18, tc); p.line(24, 44, 24, 10, tc); p.line(14, 28, 6, 22, tc); for (let i = 0; i < 20; i++) p.px(6 + r() * 36, 8 + r() * 34, '#f2f6fa'); return; }
+    const rm = leafRamp(b, r);
+    for (const [x, y, rx, ry] of [[24, 30, 18, 14], [12, 32, 10, 9], [36, 32, 10, 9], [24, 18, 14, 11], [15, 22, 9, 8], [33, 22, 9, 8], [24, 10, 9, 7]]) p.blob(x, y, rx, ry, rm, r, { noise: 0.55 });
+    for (let i = 0; i < 30; i++) { const x = 8 + r() * 32, y = 6 + r() * 36; p.px(x, y, rm[4]); p.px(x + 1, y + 1, rm[3]); }
+    for (let i = 0; i < 16; i++) { const x = 8 + r() * 32, y = 20 + r() * 22; p.px(x, y, rm[0]); }
+  },
+
   bed(g, p, b, r) {
     const wd = ramp('#8a5a36');
     p.rect(2, 2, 28, 28, wd[2]); p.rect(2, 2, 28, 3, wd[3]); p.rect(2, 27, 28, 3, wd[1]);
@@ -447,6 +608,13 @@ function building(p, b, r, o = {}) {
     else if (o.sign === 'rod') { p.line(sx - 7, sy + 3, sx + 6, sy - 3, '#7a4e34'); p.line(sx + 6, sy - 3, sx + 6, sy + 3, '#ffffff'); p.px(sx + 6, sy + 3, '#d9453a'); }
     else if (o.sign === 'anchor') { p.vline(sx, sy - 3, 7, '#2a3a5a'); p.hline(sx - 3, sy - 2, 7, '#2a3a5a'); p.line(sx - 4, sy + 1, sx, sy + 3, '#2a3a5a'); p.line(sx + 4, sy + 1, sx, sy + 3, '#2a3a5a'); }
   }
+  if (o.sign === 'bread' || o.sign === 'mug' || o.sign === 'bell') {
+    const sx = Math.floor(W / 2), sy = o.sign === 'bread' ? 39 : 50;
+    if (o.sign !== 'bread') { p.rect(sx - 10, sy - 5, 20, 9, '#5a3a28'); p.rect(sx - 9, sy - 4, 18, 7, '#e8d4a8'); }
+    if (o.sign === 'bread') { p.ellipse(sx, sy, 6, 3, '#d9a050'); p.hline(sx - 3, sy - 1, 6, '#f0c878'); p.px(sx - 2, sy, '#a8702a'); p.px(sx + 2, sy, '#a8702a'); }
+    if (o.sign === 'mug') { p.rect(sx - 3, sy - 3, 5, 6, '#c8a060'); p.rect(sx - 3, sy - 3, 5, 2, '#ffffff'); p.rect(sx + 2, sy - 1, 2, 3, '#c8a060'); }
+    if (o.sign === 'bell') { p.ellipse(sx, sy - 1, 3, 3, '#e0b040'); p.rect(sx - 4, sy + 1, 9, 1, '#e0b040'); p.px(sx, sy + 2, '#8a6a20'); }
+  }
   if (o.sign === 'hammer') { const sx = Math.floor(W / 2), sy = 50; p.rect(sx - 10, sy - 5, 20, 9, '#5a3a28'); p.rect(sx - 9, sy - 4, 18, 7, '#e8d4a8'); p.line(sx - 5, sy + 2, sx + 3, sy - 2, '#7a4e34'); p.rect(sx + 1, sy - 4, 5, 3, '#6a6a7a'); }
 }
 
@@ -507,6 +675,37 @@ export const OBJ = {
   stonehut: { w: 80, h: 80, block: [2, 2, 3], draw: 'house', opt: { roof: '#5a6070', style: 'stone' }, windows: true },
   bed: { w: 32, h: 32, block: [0, 1, 2], draw: 'bed' },
   desk: { w: 32, h: 24, block: [0, 1, 1], draw: 'desk', light: { dx: -1, dy: -22, r: 40, color: 0xffd080 } },
+  nightstand: { w: 16, h: 24, block: [0, 0, 1], draw: 'nightstand', light: { dx: 0, dy: -20, r: 44, color: 0xffd080 } },
+  wardrobe: { w: 16, h: 32, block: [0, 0, 1], draw: 'wardrobe' },
+  fireplace: { w: 32, h: 32, frames: 3, block: [0, 1, 1], draw: 'fireplace', anim: 160, light: { dx: 0, dy: -10, r: 90, color: 0xff9a4a } },
+  bookcase: { w: 16, h: 32, block: [0, 0, 1], draw: 'bookcase' },
+  counter: { w: 16, h: 24, block: [0, 0, 1], draw: 'counter' },
+  stove: { w: 16, h: 32, frames: 2, block: [0, 0, 1], draw: 'stove', anim: 500 },
+  table: { w: 32, h: 22, block: [0, 1, 1], draw: 'table' },
+  chair: { w: 16, h: 18, block: [0, 0, 1], draw: 'chair' },
+  radio: { w: 16, h: 22, frames: 2, block: [0, 0, 1], draw: 'radio', anim: 700 },
+  wallwindow: { w: 16, h: 16, draw: 'wallwindow', flat: true, wall: true },
+  calendar: { w: 16, h: 16, draw: 'calendar', flat: true, wall: true },
+  wallclock: { w: 16, h: 16, draw: 'wallclock', flat: true, wall: true },
+  pottedplant: { w: 16, h: 24, block: [0, 0, 1], draw: 'pottedplant' },
+  cat: { w: 16, h: 16, frames: 2, draw: 'cat', anim: 700 },
+  chicken: { w: 16, h: 16, frames: 2, draw: 'chicken', anim: 500 },
+  gull: { w: 16, h: 14, frames: 2, draw: 'gull', anim: 900 },
+  stall: { w: 32, h: 32, block: [0, 1, 1], draw: 'stall' },
+  stall_fruit: { w: 32, h: 32, block: [0, 1, 1], draw: 'stall', opt: { awning: '#3a8a5a', goods: ['#f0c040', '#e07a4a', '#e8453a'] } },
+  stall_flower: { w: 32, h: 32, block: [0, 1, 1], draw: 'stall', opt: { awning: '#c86a9a', goods: ['#f293b0', '#fffbe8', '#9fc6ff', '#f6d55c'] } },
+  planter: { w: 16, h: 16, block: [0, 0, 1], draw: 'planter' },
+  hedge: { w: 16, h: 16, block: [0, 0, 1], draw: 'hedge' },
+  easel: { w: 18, h: 32, block: [0, 0, 1], draw: 'easel' },
+  mailbox: { w: 16, h: 16, block: [0, 0, 1], draw: 'mailbox' },
+  laundry: { w: 32, h: 26, block: [0, 1, 1], draw: 'laundry' },
+  fruittree: { w: 32, h: 48, frames: 2, block: [0, 0, 1], draw: 'fruittree', center: true, sway: 30 },
+  bigoak: { w: 48, h: 64, frames: 2, block: [0, 0, 1], draw: 'bigoak', center: true, sway: 40 },
+  bakery: { w: 80, h: 80, block: [2, 2, 3], draw: 'house', opt: { roof: '#d97a8a', wall: '#f8eede', style: 'shop', awning: '#e88aa0', sign: 'bread' }, windows: true },
+  inn: { w: 80, h: 80, block: [2, 2, 3], draw: 'house', opt: { roof: '#8a4a3a', style: 'cabin', sign: 'mug' }, windows: true },
+  townhall: { w: 80, h: 80, block: [2, 2, 3], draw: 'house', opt: { roof: '#4a5a8a', style: 'stone', sign: 'bell' }, windows: true },
+  house_pink: { w: 80, h: 80, block: [2, 2, 3], draw: 'house', opt: { roof: '#c86a7a', wall: '#f8f0e8' }, windows: true },
+  house_teal: { w: 80, h: 80, block: [2, 2, 3], draw: 'house', opt: { roof: '#3a9a9a', wall: '#f0e8d8' }, windows: true },
   tank: { w: 48, h: 32, block: [1, 1, 1], draw: 'tank', light: { dx: 0, dy: -16, r: 50, color: 0x8ad0ff } },
 };
 

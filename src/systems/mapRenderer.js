@@ -20,6 +20,7 @@ export function renderMap(scene, mapId, season, homeLevel = 0, opts = {}) {
   const anim = buildTileset(scene, mapId, season, 'tiles');
   const types = new Set(m.objs.map((o) => o.type));
   if (mapId === 'home') for (const f of FURNITURE) types.add('f_' + f.id);
+  for (const c of m.critters || []) types.add(c.type);
   buildObjectTextures(scene, mapId, season, [...types]);
 
   const tm = scene.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: m.w, height: m.h });
