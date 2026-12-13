@@ -1,6 +1,6 @@
 // Map layouts. Each map is authored from code with explicit coordinates for landmarks and
 // seeded scatter for natural detail. Output is a tile grid + object list + metadata, which the
-// WorldScene turns into Phaser tilemap layers. (Tiled JSON export is available via tools/export-tiled.js)
+// WorldScene turns into Phaser tilemap layers. (run `node tools/export-tiled.mjs` to export them as Tiled .tmj files)
 import { T, WATER_TILES, BLOCK_TILES } from '../art/tiles.js';
 import { OBJ } from '../art/objects.js';
 import { rng } from '../art/painter.js';

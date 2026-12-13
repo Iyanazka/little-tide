@@ -56,4 +56,4 @@ src/
 
 ## Future work
 - Optional Supabase cloud saves (`SaveSystem` already isolates storage behind `save/load/remove`).
-- Export maps to Tiled JSON for hand editing.
+- `node tools/export-tiled.mjs` exports every map to Tiled `.tmj` files (in `maps/`) for viewing and hand editing in the Tiled Map Editor; loading edited `.tmj` files back into the game is the next step.
