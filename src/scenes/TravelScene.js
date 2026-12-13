@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { G, saveGame } from '../core/game.js';
 import { ROUTES } from '../data/items.js';
+import { tr } from '../core/i18n.js';
 import { lightAt } from '../core/clock.js';
 import { makeCanvas, Pix, ramp } from '../art/painter.js';
 
@@ -29,11 +30,11 @@ export class TravelScene extends Phaser.Scene {
     // wave layers
     this.waves = [0.5, 0.65, 0.82].map((f, i) => this.add.tileSprite(0, horizon + (H - horizon) * (f - 0.45) * 1.6, W, 16, 'twave').setOrigin(0, 0.5).setScale(1, 1).setTileScale(z, z).setAlpha(0.5 + i * 0.2));
     this.boat = this.add.image(W * 0.42, horizon + (H - horizon) * 0.38, 'tboat').setScale(z).setOrigin(0.5, 0.85);
-    this.pl = this.add.sprite(this.boat.x - 16 * z, this.boat.y - 3 * z, 'player', 9 * 2).setScale(z).setOrigin(0.5, 1);
-    this.capt = this.add.sprite(this.boat.x + 17 * z, this.boat.y - 3 * z, 'npc_brask', 9 * 1).setScale(z).setOrigin(0.5, 1);
+    this.pl = this.add.sprite(this.boat.x - 16 * z, this.boat.y - 3 * z, 'player', 10 * 2).setScale(z).setOrigin(0.5, 1);
+    this.capt = this.add.sprite(this.boat.x + 17 * z, this.boat.y - 3 * z, 'npc_brask', 10 * 1).setScale(z).setOrigin(0.5, 1);
     this.gulls = this.add.particles(0, 0, 'tgull', { x: { min: W, max: W + 40 }, y: { min: 20, max: horizon * 0.7 }, speedX: { min: -90, max: -50 }, lifespan: 12000, scale: z, frequency: 1400 });
     const name = ROUTES[this.d.to].name;
-    this.add.text(W / 2, H * 0.12, `Sailing to ${name}`, { fontFamily: 'Pixelify Sans, monospace', fontSize: `${10 + 6 * z}px`, color: '#fff6dc', stroke: '#22192c', strokeThickness: 6 }).setOrigin(0.5);
+    this.add.text(W / 2, H * 0.12, `${tr('Sailing to')} ${name}`, { fontFamily: 'Pixelify Sans, monospace', fontSize: `${10 + 6 * z}px`, color: '#fff6dc', stroke: '#22192c', strokeThickness: 6 }).setOrigin(0.5);
     G.audio.sfx('horn', { vol: 0.6 });
     G.audio.playAmbience('ocean');
     G.audio.playMusic('coast');

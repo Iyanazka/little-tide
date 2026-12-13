@@ -3,7 +3,7 @@ import { G, bus, addCoins, spend, removeFish, addFish, fishValue, gear, speciesC
 import { iconHTML, iconURL } from '../art/icons.js';
 import { fishURL, fishCanvas } from '../art/fishArt.js';
 import { FISH, FISH_BY_ID, RARITY } from '../data/fish.js';
-import { RODS, UPGRADES, UPGRADE_COST, UPGRADE_MIN_ROD, FURNITURE, AQUA_DECOR, HOME_LEVELS, AQUA_LEVELS, SPECIAL_ITEMS, ROUTES, FOODS } from '../data/items.js';
+import { RODS, UPGRADES, UPGRADE_COST, UPGRADE_MIN_ROD, FURNITURE, AQUA_DECOR, HOME_LEVELS, AQUA_LEVELS, SPECIAL_ITEMS, ROUTES, FOODS, FUND } from '../data/items.js';
 import { PLAYER_HAIR, PLAYER_SHIRT, PLAYER_SKIN, PLAYER_HAIRSTYLE } from '../art/characters.js';
 import { QUESTS, QUEST_BY_ID, QUEST_TYPES, LETTERS } from '../data/quests.js';
 import { NPCS } from '../data/npcs.js';
@@ -14,7 +14,9 @@ import { OBJ } from '../art/objects.js';
 import { biome, SEASONS } from '../art/palettes.js';
 import { waterLabel } from '../systems/fishing.js';
 import { heartsHTML } from './ui.js';
+import { appearanceEditor } from './appearance.js';
 import { rodURL } from '../art/rodArt.js';
+import { LANGS, setLang, tr } from '../core/i18n.js';
 const rodImg = (r, size = 2.4) => `<img class="px" src="${rodURL(r)}" style="width:${size}em;height:${size}em" alt="">`;
 
 const ui = () => G.ui;
@@ -49,6 +51,8 @@ function fishCell(item, sel) {
 }
 
 export { drawMiniMap };
+function fare(id) { const S = G.state; let c = ROUTES[id].cost; if (S.flags.fund_boats) c = Math.round(c / 2); if (S.flags.deadline_passed && !S.flags.fund_done && !S.flags.ending) c *= 2; return c; }
+export function fundDaysLeft() { const t = G.state.time; if (t.year > 1) return 0; return (3 - t.season) * 7 + (7 - t.day) + 1; }
 export const Panels = {
   // ====================== MAIN MENU ======================
   openMenu(tab = 'bag') {
@@ -109,7 +113,7 @@ export const Panels = {
       `<div class="split"><div>${list.length ? list.map((x) => `<div class="row" data-q="${x.id}" style="cursor:pointer;${x.id === p.qsel ? 'background:#fff0d0' : ''}">${iconHTML(x.type === 'main' ? 'star' : x.type === 'hidden' ? 'exclaim' : 'quest')}<div class="grow"><b>${x.title}</b><div class="sub">${QUEST_TYPES[x.type]}${x.giver ? ' &middot; ' + NPCS[x.giver].name : ''}</div></div></div>`).join('') : '<p class="muted">Nothing here yet.</p>'}</div>
       <div>${q ? `<div class="detail"><h3>${q.title}</h3><div class="muted">${QUEST_TYPES[q.type]}${q.giver ? ' &middot; from ' + NPCS[q.giver].name : ''}</div><p>${q.desc}</p>
         <div class="section-title">Objectives</div>
-        ${q.objectives.map((o, i) => { const [a, b] = objectiveProgress(q.id, o, i); const done = a >= b; const st = S.quests[q.id]; if (st.state === 'active' && i > st.step) return `<div class="obj muted">${iconHTML('lock')} ???</div>`; return `<div class="obj ${done ? 'done' : ''}">${iconHTML(done ? 'check' : 'pin')}<span>${o.text}${b > 1 ? ` (${a}/${b})` : ''}</span></div>`; }).join('')}
+        ${q.objectives.map((o, i) => { const [a, b] = objectiveProgress(q.id, o, i); const done = a >= b; const st = S.quests[q.id]; if (st.state === 'active' && i > st.step) return `<div class="obj muted">${iconHTML('lock')} ???</div>`; return `<div class="obj ${done ? 'done' : ''}">${iconHTML(done ? 'check' : 'pin')}<span>${tr(o.text)}${b > 1 ? ` (${a}/${b})` : ''}</span></div>`; }).join('')}
         <div class="section-title">Rewards</div><div class="muted">${rewardText(q.rewards) || '-'}</div></div>` : ''}</div></div>`}`;
     body.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { p.jmode = b.dataset.m; p.rerender(); });
     body.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { p.qsel = b.dataset.q; G.audio.sfx('click'); p.rerender(); });
@@ -164,6 +168,8 @@ export const Panels = {
     body.innerHTML = `<div class="split"><div>
       <div class="section-title">Audio</div>
       ${[['music', 'Music', 'music'], ['sfx', 'Sound Effects', 'bubble'], ['ambience', 'Ambience', 'fog']].map(([k, l, ic]) => `<div class="slider">${iconHTML(k === 'music' ? 'music' : k === 'sfx' ? 'star' : 'cloud')}<span style="width:7em">${l}</span><input type="range" min="0" max="1" step="0.05" value="${st[k]}" data-k="${k}"></div>`).join('')}
+      <div class="section-title">Language</div>
+      <div class="row"><div class="grow">Language / Bahasa</div>${LANGS.map(([k, n]) => `<button class="btn sm ${(st.lang || 'en') === k ? 'blue' : 'ghost'}" data-lang="${k}">${n}</button>`).join('')}</div>
       <div class="section-title">Controls</div>
       <div class="row"><div class="grow">Touch controls</div>${['auto', 'on', 'off'].map((v) => `<button class="btn sm ${st.touch === v ? 'blue' : 'ghost'}" data-touch="${v}">${v}</button>`).join('')}</div>
       <div class="row"><div class="grow">Screen shake</div><button class="btn sm ${st.shake ? 'blue' : 'ghost'}" data-shake>${st.shake ? 'On' : 'Off'}</button></div>
@@ -179,6 +185,7 @@ export const Panels = {
     body.querySelectorAll('input[type=range]').forEach((r) => r.oninput = () => { st[r.dataset.k] = +r.value; G.audio.applyVolumes(); });
     body.querySelectorAll('input[type=range]').forEach((r) => r.onchange = () => { G.audio.sfx('click'); saveGame(); });
     body.querySelectorAll('[data-touch]').forEach((b) => b.onclick = () => { st.touch = b.dataset.touch; ui().applyTouch(); saveGame(); p.rerender(); });
+    body.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { setLang(b.dataset.lang); saveGame(); if (G.state && G.ui.hud && !G.ui.hud.classList.contains('hidden')) G.ui.buildHUD(); G.ui.hotbar?.render(); p.rerender(); });
     body.querySelector('[data-shake]').onclick = () => { st.shake = !st.shake; p.rerender(); };
     body.querySelector('[data-fs]').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
     body.querySelector('[data-save]').onclick = async () => { await saveGame(); ui().toast('Game saved', 'save'); };
@@ -293,11 +300,11 @@ export const Panels = {
         body.innerHTML = `<p class="muted">"Where to, sailor?" ${S.map === 'tidehaven' ? '- Capt. Brask' : ''}</p>` + Object.entries(ROUTES).filter(([id]) => id !== S.map).map(([id, r]) => {
           const un = S.unlocked.includes(id);
           const free = S.freeTrips[id];
-          const cost = free ? 0 : r.cost;
+          const cost = free ? 0 : fare(id);
           return `<div class="row">${iconHTML(un ? 'boat' : 'lock')}<div class="grow"><b>${r.name}</b><div class="sub">${un ? r.desc : 'Not yet charted. Continue the story to unlock.'}</div></div>${un ? `${free ? '<span class="tag" style="background:#5aa04a">Free</span>' : coin(cost)}<button class="btn sm blue" data-go="${id}" ${S.coins < cost ? 'disabled' : ''}>Sail</button>` : ''}</div>`;
         }).join('');
         body.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => {
-          const id = b.dataset.go, cost = S.freeTrips[id] ? 0 : ROUTES[id].cost;
+          const id = b.dataset.go, cost = S.freeTrips[id] ? 0 : fare(id);
           if (cost && !spend(cost)) return;
           delete S.freeTrips[id];
           ui().closePanel();
@@ -388,7 +395,7 @@ export const Panels = {
     const L = LETTERS[id];
     ui().openPanel({
       title: SPECIAL_ITEMS[id]?.name || 'Letter', icon: 'letter', narrow: true, onClose: back ? () => setTimeout(back, 0) : null,
-      render: (p, body) => { body.innerHTML = `<div class="letter"><h3>${L.title}</h3>${esc(L.body)}</div>`; }
+      render: (p, body) => { body.innerHTML = `<div class="letter"><h3>${tr(L.title)}</h3>${esc(tr(L.body))}</div>`; }
     });
   },
   openBoard() {
@@ -400,7 +407,7 @@ export const Panels = {
       render: (p, body) => {
         body.innerHTML = `<div class="letter" style="white-space:normal">
           <h3>Tidehaven Notices</h3>
-          ${main ? `<p><b>Current story:</b> ${main.title} - ${currentObjective(main.id)?.text || ''}</p>` : '<p>The harbor is peaceful today.</p>'}
+          ${main ? `<p><b>Current story:</b> ${tr(main.title)} - ${tr(currentObjective(main.id)?.text || '')}</p>` : '<p>The harbor is peaceful today.</p>'}
           ${offers.length ? `<p><b>Help wanted:</b></p><ul>${offers.map((q) => `<li>${NPCS[q.giver].name} (${MAPN(NPCS[q.giver].map)}) has a request.</li>`).join('')}</ul>` : ''}
           <p><b>Angler's tips:</b></p><ul>
           <li>Rare fish bite more in rain, storms and fog.</li><li>Some fish only appear at night, or in certain seasons.</li>
@@ -419,25 +426,46 @@ export const Panels = {
         const S = G.state;
         body.innerHTML = `<div class="row"><img src="${ui().portraits[npc]}" class="px" style="width:3em;border:3px solid #4e3024"><div class="grow"><b>${NPCS[npc].name}</b><div class="sub">${line}</div></div></div>
           <div class="row">${iconHTML('energy')}<div class="grow">Energy ${Math.round(S.energy)} / ${S.maxEnergy}</div></div>
-          ${FOODS[kind].map((f) => `<div class="row">${iconHTML('star')}<div class="grow"><b>${f.name}</b> <span class="muted">+${f.energy} energy</span><div class="sub">${f.desc}</div></div>${coin(f.price)}<button class="btn sm" data-f="${f.id}" ${S.coins < f.price ? 'disabled' : ''}>Eat</button></div>`).join('')}`;
+          ${FOODS[kind].map((f) => `<div class="row">${iconHTML('star')}<div class="grow"><b>${f.name}</b> <span class="muted">+${f.energy} energy</span><div class="sub">${f.desc}</div></div>${coin(f.price)}<span class="muted">x${(S.snacks || {})[f.id] || 0}</span><button class="btn sm" data-f="${f.id}" ${S.coins < f.price ? 'disabled' : ''}>Buy</button></div>`).join('')}
+          <p class="hint">Snacks go to your hotbar. Tap or press their number key to eat them anywhere.</p>`;
         body.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
           const f = FOODS[kind].find((x) => x.id === b.dataset.f);
-          if (G.state.energy >= G.state.maxEnergy) return ui().toast('You are already full of energy!', 'energy');
-          if (spend(f.price)) { G.state.energy = Math.min(G.state.maxEnergy, G.state.energy + f.energy); bus.emit('energy'); G.audio.sfx('sizzle', { vol: 0.4, rate: 1.4 }); ui().toast(`Delicious! +${f.energy} energy`, 'energy'); p.rerender(); }
+          if (spend(f.price)) { G.state.snacks ||= {}; G.state.snacks[f.id] = (G.state.snacks[f.id] || 0) + 1; bus.emit('snacks'); ui().toast(`${f.name} added to your hotbar`, 'bag'); p.rerender(); }
+        });
+      }
+    });
+  },
+  openFund() {
+    ui().openPanel({
+      title: 'Harbor Fund', icon: 'coin', narrow: true,
+      render: (p, body) => {
+        const S = G.state, F = S.fund, pct = Math.min(100, F.amount / FUND.goal * 100), days = fundDaysLeft();
+        body.innerHTML = `<p class="muted">${tr('Mayor Pike wants to sell the harbor because Tidehaven is broke.')} ${tr('Goal')}: ${FUND.goal.toLocaleString()}</p>
+          <div class="row"><div class="grow"><b>${F.amount.toLocaleString()} / ${FUND.goal.toLocaleString()}</b><div class="progress"><i style="width:${pct}%"></i></div></div><div class="tag" style="background:${days > 7 ? '#5aa04a' : '#c8453a'}">${S.flags.fund_done ? tr('Saved!') : days ? days + ' ' + tr('days left') : tr('Deadline passed')}</div></div>
+          ${FUND.milestones.map((m) => `<div class="row">${iconHTML(F.amount >= m.at ? 'check' : 'lock')}<div class="grow"><b>${m.at.toLocaleString()}: ${tr(m.name)}</b><div class="sub">${m.desc}</div></div></div>`).join('')}
+          ${S.flags.fund_done ? '' : `<div class="row" style="justify-content:flex-end;gap:.4em">${[100, 500, 1000].map((v) => `<button class="btn sm" data-d="${v}" ${S.coins < v ? 'disabled' : ''}>${tr('Donate')} ${v}</button>`).join('')}<button class="btn sm green" data-d="all" ${S.coins < 1 ? 'disabled' : ''}>Donate all</button></div>`}`;
+        body.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => {
+          const v = b.dataset.d === 'all' ? Math.min(S.coins, FUND.goal - F.amount) : Math.min(+b.dataset.d, FUND.goal - F.amount);
+          if (v <= 0 || !spend(v)) return;
+          F.amount += v; G.audio.sfx('quest', { vol: 0.5 });
+          for (const m of FUND.milestones) if (F.amount >= m.at && !F.got.includes(m.id)) {
+            F.got.push(m.id); S.flags[m.id] = true;
+            if (m.id === 'fund_choir') { S.maxEnergy += 20; bus.emit('energy'); }
+            ui().banner('Harbor Fund', m.name, m.desc);
+          }
+          bus.emit('state'); p.rerender();
         });
       }
     });
   },
   openWardrobe(onChange) {
+    let stop;
     ui().openPanel({
-      title: 'Wardrobe & Mirror', icon: 'gear', narrow: true,
+      title: 'Wardrobe & Mirror', icon: 'gear',
+      onClose: () => stop?.(),
       render: (p, body) => {
-        const L = G.state.look;
-        body.innerHTML = `<p class="muted">You look at yourself in Grandma's old mirror.</p>
-          ${[['hair', 'Hair colour', PLAYER_HAIR], ['shirt', 'Shirt', PLAYER_SHIRT], ['skin', 'Skin', PLAYER_SKIN]].map(([k, l, arr]) => `<div class="optrow" style="margin:.4em 0"><span>${l}</span><span class="sw">${arr.map((c, i) => `<b style="background:${c}" data-k="${k}" data-i="${i}" class="${(L[k] ?? 0) === i ? 'on' : ''}"></b>`).join('')}</span></div>`).join('')}
-          <div class="optrow"><span>Hair style</span><span>${PLAYER_HAIRSTYLE.map((h, i) => `<button class="btn sm ${(L.style ?? 0) === i ? 'blue' : 'ghost'}" data-st="${i}">${h}</button>`).join(' ')}</span></div>`;
-        body.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { L[b.dataset.k] = +b.dataset.i; G.audio.sfx('click'); onChange(); p.rerender(); });
-        body.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { L.style = +b.dataset.st; G.audio.sfx('click'); onChange(); p.rerender(); });
+        body.innerHTML = `<p class="muted">You look at yourself in Grandma's old mirror. Change anything you like.</p><div id="wd-appear"></div>`;
+        stop = appearanceEditor(body.querySelector('#wd-appear'), G.state.look, onChange);
       }
     });
   },

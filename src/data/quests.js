@@ -68,7 +68,16 @@ export const QUESTS = [
       { kind: 'rod', tier: 3, text: 'Own a Fisherman\'s Rod or better' },
       { kind: 'catch', count: 1, fish: 'lumen_koi', text: 'Catch the Lumen Koi in the Echo Tarn at night' }
     ], rewards: { coins: 400, items: { lumen_scale: 1, letter_5: 1 } } },
-  { id: 'm8', type: 'main', title: 'Light the Tide', giver: 'brask', requires: ['m7'], auto: true,
+  { id: 'm7b', type: 'main', title: 'The Logbook', giver: 'brask', requires: ['m7'], auto: true,
+    desc: 'Brask insists the lamp had oil the night of the storm. So why did it go dark? Someone knows more than they say.',
+    objectives: [
+      { kind: 'talk', npc: 'brask', dialog: 'm7b_brask', text: 'Ask Brask about the night the lamp went out' },
+      { kind: 'interact', target: 'lighthouse_search', text: 'Search the lighthouse for the old logbook' },
+      { kind: 'interact', target: 'archive', text: 'Search the Town Hall archives (only unlocked at night)' },
+      { kind: 'talk', npc: 'hollis', dialog: 'm7b_hollis', text: 'Ask Hollis what he saw that night' },
+      { kind: 'talk', npc: 'mayor', dialog: 'm7b_mayor', text: 'Confront Mayor Pike' }
+    ], rewards: { coins: 300 } },
+  { id: 'm8', type: 'main', title: 'Light the Tide', giver: 'brask', requires: ['m7b'], auto: true,
     desc: 'With the Lumen Scale, the old lighthouse could shine again. But a light is only half of bringing someone home.',
     objectives: [
       { kind: 'talk', npc: 'keeper', dialog: 'm8_keeper', text: 'Show the Lumen Scale to the Keeper' },
@@ -148,6 +157,39 @@ export const QUESTS = [
     desc: 'Catch a Sunset Parrotfish and a Coral Wrasse for Ezra to paint.',
     objectives: [{ kind: 'catch', count: 1, fish: 'sunset_parrotfish', text: 'Catch a Sunset Parrotfish' }, { kind: 'catch', count: 1, fish: 'coral_wrasse', text: 'Catch a Coral Wrasse' }, { kind: 'talk', npc: 'ezra', dialog: 's_ezra_done', text: 'Show them to Ezra' }],
     rewards: { coins: 300, furniture: ['painting_sea'], hearts: { ezra: 12 } } },
+  { id: 'q_chickens', type: 'side', title: 'Chicken Chaos', giver: 'bram', requires: ['m2'],
+    offer: [{ s: 'bram', t: 'My chickens got out AGAIN. Three of them are loose by the west houses. Could you calm them down and shoo them home? Just give each one a pat.' }],
+    desc: 'Catch Bram\'s three runaway chickens near the west houses (interact with each).',
+    objectives: [{ kind: 'interact', target: 'chicken', count: 3, text: 'Catch 3 runaway chickens' }, { kind: 'talk', npc: 'bram', dialog: 'q_chickens_done', text: 'Tell Bram' }],
+    rewards: { coins: 120, hearts: { bram: 8 } } },
+  { id: 'q_ring', type: 'side', title: 'The Lost Ring', giver: 'lena', requires: ['m2b'],
+    offer: [{ s: 'lena', t: 'I lost my wedding ring on the beach, somewhere east of the docks. The tide may have covered it. Keep your eyes open for a glint?' }],
+    desc: 'Find Lena\'s ring on the beach east of the docks.',
+    objectives: [{ kind: 'item', item: 'lena_ring', count: 1, text: 'Search the eastern beach for a glint' }, { kind: 'talk', npc: 'lena', dialog: 'q_ring_done', text: 'Return the ring to Lena' }],
+    rewards: { coins: 200, hearts: { lena: 15 } } },
+  { id: 'q_delivery', type: 'side', title: 'Morning Delivery', giver: 'bram', requires: ['q_chickens'],
+    offer: [{ s: 'bram', t: 'My back aches today. Could you deliver bread to Mira, Hollis and Rosa? They pay me later. Or never. Mostly never.' }],
+    desc: 'Deliver Bram\'s bread to three villagers.',
+    objectives: [
+      { kind: 'talk', npc: 'mira', dialog: 'del_mira', text: 'Deliver bread to Mira' },
+      { kind: 'talk', npc: 'hollis', dialog: 'del_hollis', text: 'Deliver bread to Hollis' },
+      { kind: 'talk', npc: 'rosa', dialog: 'del_rosa', text: 'Deliver bread to Rosa' }
+    ], rewards: { coins: 150, hearts: { bram: 6, mira: 3, hollis: 3, rosa: 3 } } },
+  { id: 'q_choir', type: 'side', title: 'The Harbor Choir', giver: 'bram', requires: ['m7b'],
+    offer: [{ s: 'bram', t: 'If Tomas comes home, I want the harbor choir to greet him. Will you help me recruit singers? Mira, Lena and Pip would be perfect.' }],
+    desc: 'Recruit singers for the harbor choir.',
+    objectives: [
+      { kind: 'talk', npc: 'mira', dialog: 'choir_mira', text: 'Ask Mira to sing' },
+      { kind: 'talk', npc: 'lena', dialog: 'choir_lena', text: 'Ask Lena to sing' },
+      { kind: 'talk', npc: 'pip', dialog: 'choir_pip', text: 'Ask Pip to sing' }
+    ], rewards: { coins: 250, set: { choir: true }, hearts: { bram: 10 } } },
+  { id: 'c_fund', type: 'challenge', title: 'Save the Harbor', giver: 'mayor', requires: ['m2b'], auto: true,
+    desc: 'Mayor Pike wants to sell the harbor because the town is broke. Donate to the Harbor Fund at the Town Hall door before the end of Winter. 20,000 coins would make the sale unnecessary.',
+    objectives: [{ kind: 'fund', count: 20000, text: 'Raise 20,000 coins for the Harbor Fund' }],
+    rewards: { coins: 0, set: { fund_done: true } } },
+  { id: 'h_duck', type: 'hidden', title: 'Quack?', hidden: true,
+    desc: 'Something yellow and squeaky lives in the village pond.',
+    objectives: [{ kind: 'catch', count: 1, fish: 'rubber_duck', text: 'Catch... a duck?' }], rewards: { coins: 77 } },
   { id: 'r_keeper_salmon', type: 'request', title: 'A Taste of Home', giver: 'keeper', requires: ['m7'],
     offer: [{ s: 'keeper', t: 'I remember a taste... silver fish, cooked over a harbor fire. Could you bring me a Silver Sardine?' }],
     desc: 'Bring the Keeper a Silver Sardine from Tidehaven.',
@@ -308,6 +350,49 @@ export const DIALOGS = {
   ],
   s_lena_done: [{ s: 'lena', t: 'A real seahorse! I am writing this down. "Rumour confirmed by {name}." Here, a little reward.' }],
   s_ezra_done: [{ s: 'ezra', t: 'Look at those colours. I could never invent these. Take this painting. It is the first one I made just for love.' }],
+  m7b_brask: [
+    { s: 'brask', t: 'Here. The old lighthouse key. I have carried it for twelve years and never used it.' },
+    { s: 'brask', t: 'There is something I never told anyone. That night, I checked the oil tank myself at sunset. It was nearly EMPTY.' },
+    { s: 'brask', t: 'The delivery boat should have come that morning. It never did. I always thought it was the storm.' },
+    { s: 'brask', t: 'The keeper\'s logbook is still in the lamp room. If anything was written down, it is there.' }
+  ],
+  m7b_log: [
+    { s: 'narrator', t: 'Dust and salt cover everything. In the lamp room, a swollen leather logbook lies under a broken chair.' },
+    { s: 'narrator', t: '"Oil delivery CANCELLED by order of the Harbor Office. Signed: T. Pike, harbor clerk."' },
+    { s: 'narrator', t: 'T. Pike. Thaddeus Pike. Twelve years ago, the Mayor was the harbor clerk.' },
+    { s: 'narrator', t: 'The town records would be in the Town Hall archive. Its back door is only left open at night.' }
+  ],
+  m7b_archive: [
+    { s: 'narrator', t: 'The archive is cold and silent. A ledger is bookmarked with a dried sea-lavender sprig.' },
+    { s: 'narrator', t: '"Budget order: cancel lighthouse oil for the season. Too costly. - Mayor Augustus Pike."' },
+    { s: 'narrator', t: 'Below it, in shaky young handwriting: "I tried to change his mind. I am so sorry. - Thaddeus."' },
+    { s: 'narrator', t: 'The old Mayor ordered it. His son signed it. And the son grew up to become Mayor himself.' }
+  ],
+  m7b_hollis: [
+    { s: 'hollis', t: '...So you found it. I wondered if anyone ever would.' },
+    { s: 'hollis', t: 'That night I saw young Thaddeus running down the dock in the storm, dragging an oil can twice his size.' },
+    { s: 'hollis', t: 'He was too late. The lamp was already out. He sat on the dock crying until dawn.' },
+    { s: 'hollis', t: 'He has been trying to tear that lighthouse down ever since. Some people bury their guilt. Thaddeus wants to demolish his.' }
+  ],
+  m7b_mayor: [
+    { s: 'mayor', t: '{name}. You look like a person holding a very old ledger.' },
+    { s: 'mayor', t: '...Yes. I signed it. My father said the town could not afford the oil. I was nineteen. I did what I was told.' },
+    { s: 'mayor', t: 'When I realized, I tried to bring the oil myself. The waves... I could not reach the door in time.' },
+    { s: 'mayor', t: 'Every day I see that dark tower and I see Tomas Reed\'s boat not coming home. I wanted it GONE.' },
+    { choices: [
+      { t: 'The whole town deserves to know.', set: { exposed_mayor: true }, hearts: { mayor: -4, mira: 4 }, then: [{ s: 'mayor', t: '...You are right. They do. But please, let me be the one to tell them.' }] },
+      { t: 'You were a kid. Help us light it, and make it right.', set: { mayor_redeemed: true }, hearts: { mayor: 12 }, then: [{ s: 'mayor', t: 'You would give me that chance? ...Then I will stand on that dock when the light returns. And I will tell them everything myself.' }] }
+    ] },
+    { s: 'mayor', t: 'Whatever happens, the demolition is on hold. I owe Tidehaven at least that much.' }
+  ],
+  q_chickens_done: [{ s: 'bram', t: 'All three home and grumpy! You are a natural chicken whisperer. Take this, and a bun for the road.' }],
+  q_ring_done: [{ s: 'lena', t: 'My ring! My Ollie gave me this before he sailed off to sea forty years ago. He came back, you know. They do come back sometimes.' }],
+  del_mira: [{ s: 'mira', t: 'Bread from Bram? Tell him I\'ll pay him in fish heads. He loves that. He does not love that.' }],
+  del_hollis: [{ s: 'hollis', t: 'Is this the cinnamon one? It is not. Fine. I will eat it anyway. Angrily.' }],
+  del_rosa: [{ s: 'rosa', t: 'Oh, how sweet. Pip will eat all of this before lunch. Thank you, {name}.' }],
+  choir_mira: [{ s: 'mira', t: 'Sing? Me? ...Dad used to sing me "Little Lantern" every night. Fine. For him, I will sing.' }],
+  choir_lena: [{ s: 'lena', t: 'I sang soprano for thirty years before my voice "matured". I am IN.' }],
+  choir_pip: [{ s: 'pip', t: 'I can sing SO loud. Is loud good? Loud is good, right? I am going to practise right now.' }],
   m7_keeper: [
     { s: 'keeper', t: 'A traveller. It has been a long time since anyone climbed this high.' },
     { s: 'keeper', t: 'That scarf... A woman used to visit me wearing one just like it. Every spring.' },
@@ -354,7 +439,12 @@ export const DIALOGS = {
     { cond: 'empathy_mira', s: 'mira', t: '...Odile. I\'m sorry. For twelve years of glaring at you over fish.' },
     { cond: '!empathy_mira', s: 'mira', t: '...I can\'t forgive everything tonight. But I can stop hating. That\'s a start.' },
     { s: 'brask', t: 'That is more than I ever hoped for.' },
-    { s: 'mayor', t: 'I... I have seen enough. A harbor that brings its people home is worth more than any marina.' },
+    { cond: 'mayor_redeemed', s: 'mayor', t: 'Everyone, there is something I must confess. Twelve years ago, I signed the order that let this lamp go dark. I am sorry. I will spend the rest of my life making it right.' },
+    { cond: 'exposed_mayor', s: 'mira', t: 'We all read the ledger, Mayor. Twelve years of lies.' },
+    { cond: 'exposed_mayor', s: 'mayor', t: 'I know. I do not ask forgiveness. Only that you let me help rebuild what I broke.' },
+    { s: 'keeper', t: 'Thaddeus. I saw a boy on the dock that night, carrying oil through the storm. That was you, wasn\'t it? Thank you for trying.' },
+    { s: 'mayor', t: '...I... I have seen enough. A harbor that brings its people home is worth more than any marina.' },
+    { cond: 'choir', s: 'narrator', t: 'Bram raises his hand, and the new harbor choir begins to sing "Little Lantern". Tomas joins in on the second verse.' },
     { cond: 'ezra_ally', s: 'ezra', t: 'Then this belongs in the sea. *rips the Brinewell contract in half*' },
     { cond: '!ezra_ally', s: 'ezra', t: 'Mayor, there is something you should know about my paintings. Tomorrow. Tonight, we celebrate.' },
     { s: 'mayor', t: 'The demolition is cancelled! The lighthouse stays! And I will personally fund a new choir.' },
@@ -419,6 +509,9 @@ export const SECRETS = {
   buried_chest: { title: 'Buried Chest', text: 'You dig where the sand glints and find an old chest! Inside: 200 coins and a letter.', item: 'letter_4', coins: 200 },
   echo_stone: { title: 'The Echo Stone', text: 'You whisper "hello" and the stone answers in an old man\'s voice: "...Tomas... Tomas..." A small stone flakes off in your hand.', item: 'echo_stone' },
   highland_coin: { title: 'Climber\'s Cache', text: 'A climber\'s stash, long forgotten. 150 coins!', coins: 150 },
+  lena_ring: { title: 'A Silver Ring', text: 'Half-buried in the wet sand: a worn silver ring engraved "O + L".', item: 'lena_ring' },
+  golden_gull: { title: 'The Golden Gull', text: 'The seagull glitters like a coin, squawks, and drops something shiny at your feet. 150 coins!', coins: 150 },
+  wren_word: { title: 'A Whisper', text: 'For a moment you smell lavender and hear a familiar laugh. "Fish gently, love loudly, little one." 100 coins appear in your pocket.', coins: 100 },
   shell_1: { title: 'Pearl Shell', text: 'You found a pearl shell!', item: 'shell', small: true },
   shell_2: { title: 'Pearl Shell', text: 'You found a pearl shell!', item: 'shell', small: true },
   shell_3: { title: 'Pearl Shell', text: 'You found a pearl shell!', item: 'shell', small: true },

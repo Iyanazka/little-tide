@@ -84,6 +84,8 @@ export const SPECIAL_ITEMS = {
   moss_charm: { name: 'Moss Charm', icon: 'luck', desc: 'A gift from the fairy ring. Fish seem to like you more. (+3% rare chance)' },
   lumen_scale: { name: 'Lumen Scale', icon: 'star', desc: 'A scale of living light. It could light a lighthouse.' },
   echo_stone: { name: 'Echo Stone', icon: 'star', desc: 'Whispers back whatever you tell it.' },
+  lena_ring: { name: 'Silver Ring', icon: 'star', desc: 'A worn silver ring engraved "O + L".' },
+  lighthouse_key: { name: 'Lighthouse Key', icon: 'lock', desc: 'Heavy, rusty, and twelve years unused.' },
 };
 
 export const ROUTES = {
@@ -115,3 +117,13 @@ export const BOOKS = [
   { title: 'A Field Guide to Fishing Rods', text: 'Better rods widen the catch zone, resist snapping, cast farther and attract rarer fish. The finest rods even glow.' },
   { title: 'Moon & Tide', text: 'The tides answer the moon. Some fish answer it too: Moonlight Lake is never so alive as at night.' },
 ];
+
+export const FUND = {
+  goal: 20000,
+  milestones: [
+    { at: 2000, id: 'fund_pier', name: 'West Pier repaired', desc: 'New planks and lanterns on the West Pier.' },
+    { at: 6000, id: 'fund_boats', name: 'Ferry boats refitted', desc: 'All boat fares are half price.' },
+    { at: 12000, id: 'fund_choir', name: 'Harbor festival funded', desc: 'Your max energy rises by 20.' },
+    { at: 20000, id: 'fund_done', name: 'Harbor saved', desc: 'The town no longer needs to sell the harbor.' },
+  ],
+};

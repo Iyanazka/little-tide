@@ -1,6 +1,7 @@
 // In-world fishing: charge, cast, bobber, waiting, bite, then hands off to the minigame scene.
 import Phaser from 'phaser';
-import { G, bus, gear, useEnergy, addFish, recordCatch } from '../core/game.js';
+import { G, bus, gear, useEnergy, addFish, recordCatch, addCoins, fishValue } from '../core/game.js';
+import { RARITY } from '../data/fish.js';
 import { Input } from '../core/input.js';
 import { pickFish } from './fishing.js';
 import { isNight, effectiveWeather } from '../core/clock.js';
@@ -37,6 +38,15 @@ export class FishingController {
     const t = [Math.round(v[0] * L), Math.round(v[1] * L)];
     return { hand: [ox, oy], tip: [ox + t[0], oy + t[1]] };
   }
+  drawHeld() {
+    const sc = this.scene, p = sc.player, d = sc.facing;
+    if (!p || G.ui.blocking() && !G.ui.dlg) return;
+    const bob = (p.anims?.currentFrame?.index || 0) % 2 ? 1 : 0;
+    const H = { down: [6, -11, 12, -26], up: [-6, -13, -10, -30], left: [-4, -12, 7, -27], right: [4, -12, -7, -27] }[d];
+    const hand = [Math.round(p.x + H[0]), Math.round(p.y + H[1] + bob)], tip = [Math.round(p.x + H[2]), Math.round(p.y + H[3] + bob)];
+    this.g.setDepth(d === 'up' ? p.depth + 1 : p.depth - (d === 'down' ? -1 : 1));
+    drawRodWorld(this.g, gear().rod, hand, tip, sc.time.now);
+  }
   start() {
     if (this.state !== 'idle') return;
     if (G.state.energy <= 0) { G.ui.toast('Too tired to fish. Get some sleep!', 'energy'); return; }
@@ -44,8 +54,8 @@ export class FishingController {
   }
   update(dt) {
     const sc = this.scene, d = dt / 1000;
-    this.g.clear(); this.ui.clear();
-    if (this.state === 'idle') { this.mark.setVisible(false); return; }
+    this.g.clear(); this.ui.clear(); this.g.setDepth(5000);
+    if (this.state === 'idle') { this.mark.setVisible(false); this.drawHeld(); return; }
     const { hand, tip } = this.rodTip();
     // rod
     drawRodWorld(this.g, gear().rod, hand, tip, sc.time.now);
@@ -141,22 +151,28 @@ export class FishingController {
     const g = gear();
     const w = effectiveWeather(G.state, this.scene.mapId);
     let t = (2600 + Math.random() * 7000) * (1 - g.speed);
+    this.hot = this.scene.life?.hotspotAt(this.tile[0], this.tile[1]);
+    if (this.hot) { t *= 0.5; G.ui.toast('Bubbles! A good fishing spot.', 'fish'); }
     if (w === 'rain' || w === 'storm') t *= 0.8;
     this.timer = t; this.nibT = 900; this.nibble = 0;
     this.state = 'wait';
   }
   hook() {
     this.mark.setVisible(false);
-    const pick = pickFish(this.scene.mapId, this.water);
+    const pick = pickFish(this.scene.mapId, this.water, this.hot ? 0.06 : 0);
     this.state = 'reel';
+    if (RARITY[pick.fish.rarity].tier >= 3) { const cam = this.scene.cameras.main; const z0 = cam.zoom; this.scene.tweens.add({ targets: cam, zoom: z0 + 1, duration: 500, yoyo: true, hold: 600, ease: 'Sine.easeInOut' }); G.audio.sfx('secret', { vol: 0.6, rate: 0.7 }); }
     this.scene.scene.launch('Fishing', {
       pick, gear: gear(),
-      onDone: (ok, reason) => this.finish(ok, reason, pick)
+      onDone: (ok, reason, extra) => this.finish(ok, reason, pick, extra || {})
     });
   }
-  async finish(ok, reason, pick) {
-    const sc = this.scene;
+  async finish(ok, reason, pick, extra = {}) {
+    const sc = this.scene, S0 = G.state;
+    if (extra.treasure) { const c = 60 + Math.floor(Math.random() * 240); addCoins(c); G.ui.toast(`Treasure chest! +${c} coins`, 'chest'); }
     if (!ok) {
+      if ((S0.streak || 0) >= 3) G.ui.toast(`Streak of ${S0.streak} broken!`, 'fish');
+      S0.streak = 0;
       G.audio.sfx(reason === 'snap' ? 'snap' : 'escape');
       this.reelIn(reason === 'snap' ? 'The line snapped! Ease off when the fish thrashes.' : 'The fish got away...');
       return;
@@ -169,7 +185,12 @@ export class FishingController {
     sc.tweens.add({ targets: f, y: sc.player.y - 48, duration: 220, ease: 'Quad.easeOut', yoyo: false, onComplete: () => sc.tweens.add({ targets: f, y: sc.player.y - 34, duration: 230, ease: 'Quad.easeIn' }) });
     await new Promise((r) => sc.time.delayedCall(480, r));
     G.audio.sfx('catch');
-    sc.player.setFrame(sc.dirRow() * 9 + 6);
+    sc.player.setFrame(sc.dirRow() * 10 + 6);
+    S0.streak = (S0.streak || 0) + 1;
+    let bonus = 0;
+    if (extra.perfect) bonus += Math.round(fishValue({ id: pick.fish.id, size: pick.size }) * 0.25);
+    if (S0.streak >= 3) bonus += S0.streak * 8;
+    if (bonus) { addCoins(bonus); G.ui.toast(`${extra.perfect ? 'PERFECT catch! ' : ''}${S0.streak >= 3 ? 'Streak x' + S0.streak + '! ' : ''}+${bonus} coins`, 'star'); }
     const rec = recordCatch(pick.fish.id, pick.size);
     const full = !addFish(pick.fish.id, pick.size);
     const S = G.state;

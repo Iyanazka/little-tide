@@ -182,3 +182,33 @@ button { font-family: inherit; font-size: inherit; color: inherit; }
 .name-big { font-size: 1.4em !important; text-align: center; letter-spacing: .05em; }
 .err { color: var(--bad); font-size: .85em; min-height: 1.2em; }
 @media (max-height: 420px) { .minimap { width: 84px; } }
+
+/* ---------- hotbar ---------- */
+#hotbar { position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; z-index: 5; }
+.hslot { width: 2.9em; height: 2.9em; position: relative; background: #f7e8c8; border: 3px solid #4e3024; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: inset 0 -3px 0 #d8bc8a; }
+.hslot img { width: 2.3em; height: 2.3em; image-rendering: pixelated; }
+.hslot.sel { border-color: #f0c040; background: #fff4d0; box-shadow: 0 0 0 2px #4e3024, inset 0 -3px 0 #e8c060; transform: translateY(-3px); }
+.hslot .k { position: absolute; left: 2px; top: 0; font-size: .6em; color: #6a4a48; }
+.hslot .n { position: absolute; right: 2px; bottom: 0; font-size: .7em; font-weight: 700; color: #3a2630; text-shadow: 1px 1px 0 #fff; }
+.is-touch #hotbar { bottom: max(6px, env(safe-area-inset-bottom)); }
+.is-touch .hslot .k { display: none; }
+.is-touch #prompt { bottom: 30%; }
+.is-desktop #touch { display: none !important; }
+/* ---------- rotate overlay (phones in portrait) ---------- */
+#rotate { display: none; position: fixed; inset: 0; z-index: 200; background: #1b1f2e; color: #ffe8b0; flex-direction: column; align-items: center; justify-content: center; gap: .8em; text-align: center; padding: 2em; font-size: 1.1em; }
+.rot-icon { width: 46px; height: 76px; border: 4px solid #ffe8b0; border-radius: 8px; animation: rot 2s ease-in-out infinite; }
+@keyframes rot { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) { #rotate { display: flex; } }
+
+.appear { display: flex; gap: 1em; flex-wrap: wrap; align-items: flex-start; }
+.appear-prev { display: flex; flex-direction: column; gap: .4em; }
+.appear .opts { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: .35em; }
+.appear .optrow { align-items: flex-start; }
+.appear .optrow > span:first-child { min-width: 6.5em; padding-top: .2em; font-size: .9em; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
+.chips .btn { font-size: .72em; padding: .1em .45em; }
+.newgame.wide { width: min(760px, 96vw); max-height: 88vh; overflow: auto; }
+
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(20,10,30,.38) 100%); z-index: 1; }
+#ui { z-index: 2; }
+.fundline { margin-top: .3em; padding-top: .25em; border-top: 1px dashed rgba(255,230,190,.35); color: #9fd8ff; }

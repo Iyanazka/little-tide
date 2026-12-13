@@ -35,6 +35,15 @@ You arrive in Tidehaven to take over Grandma Wren's cottage, fish across five is
 - Autosaves to IndexedDB (falls back to localStorage).
 - Responsive DOM UI with pixel-art panels and hand-made pixel icons (no emoji), virtual joystick and touch buttons on phones.
 
+## New in v1.0.4
+- English and Bahasa Indonesia (Settings > Language)
+- Character creator: body type, skin, eyes, hair and hair style, outfit (t-shirt, hoodie, overalls, jacket, sailor, dress), colours and accessories. Change it any time at the wardrobe.
+- Hotbar with your rods (the equipped rod is visible in your hands) and snacks. Keys 1-9.
+- Harbor Fund with a deadline, a plot-twist investigation (The Logbook), non-fishing missions (Chicken Chaos, The Lost Ring, Morning Delivery, The Harbor Choir) and more easter eggs.
+- More exciting fishing: bubbling hotspots, treasure chests in the minigame, PERFECT catches, catch streaks, dramatic zoom for epic fish.
+- Living world: fish shadows that jump, birds with shadows, butterflies, shore foam, water sparkles, cloud shadows, sun rays, vignette; villagers work (fishing, hammering, kneading, sweeping, painting).
+- Blinking idle animation, smoother diagonal movement, landscape-only on phones, touch controls hidden on PC.
+
 ## Art and audio pipeline
 All art is generated in code at runtime so the game runs with zero external assets:
 - `src/art/tiles.js` – tilesets per map and season (16x16 tiles)

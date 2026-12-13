@@ -5,6 +5,8 @@ import { characterCanvas, buildCharacterSheet, portraitURL, playerLook, PLAYER_H
 import { SaveSystem } from '../core/save.js';
 import { evaluate } from '../systems/quests.js';
 import { Panels } from '../ui/panels.js';
+import { appearanceEditor } from '../ui/appearance.js';
+import { tr } from '../core/i18n.js';
 import { iconHTML } from '../art/icons.js';
 
 export class TitleScene extends Phaser.Scene {
@@ -74,9 +76,9 @@ export class TitleScene extends Phaser.Scene {
   newGameForm(app = { skin: 0, hair: 0, style: 0, shirt: 0 }, name = '') {
     const el = document.getElementById('title-screen');
     el.classList.remove('hidden');
-    el.innerHTML = `<div class="logo" style="font-size:clamp(26px,6vmin,52px)">Welcome, traveller</div>
+    el.innerHTML = `<div class="logo" style="font-size:clamp(26px,6vmin,52px)">${tr('Welcome, traveller')}</div>
       <div class="newgame frame" style="flex-direction:column;align-items:stretch;max-width:460px">
-        <div class="step-title">Step 1 of 2 &middot; What is your name?</div>
+        <div class="step-title">${tr('Step 1 of 2')} &middot; ${tr('What is your name?')}</div>
         <p class="muted" style="margin:.2em 0 .4em">Everyone in Tidehaven will call you by this name. It is shown in dialogue and saved with your game.</p>
         <input maxlength="12" value="${name}" placeholder="Type your name" id="ng-name" class="name-big" autocomplete="off" enterkeyhint="next">
         <div class="err" id="ng-err"></div>
@@ -86,8 +88,8 @@ export class TitleScene extends Phaser.Scene {
     setTimeout(() => input.focus(), 60);
     const next = () => {
       const v = input.value.trim().replace(/[<>&"]/g, '');
-      if (!v) { el.querySelector('#ng-err').textContent = 'Please enter a name to continue.'; input.focus(); G.audio.sfx('escape', { vol: 0.4 }); return; }
-      if (v.length < 2) { el.querySelector('#ng-err').textContent = 'Your name needs at least 2 letters.'; return; }
+      if (!v) { el.querySelector('#ng-err').textContent = tr('Please enter a name to continue.'); input.focus(); G.audio.sfx('escape', { vol: 0.4 }); return; }
+      if (v.length < 2) { el.querySelector('#ng-err').textContent = tr('Your name needs at least 2 letters.'); return; }
       G.audio.sfx('click');
       this.appearanceForm(app, v);
     };
@@ -97,35 +99,16 @@ export class TitleScene extends Phaser.Scene {
   }
   appearanceForm(app, name) {
     const el = document.getElementById('title-screen');
-    el.innerHTML = `<div class="logo" style="font-size:clamp(26px,6vmin,52px)">Nice to meet you, ${name}!</div>
-      <div class="newgame frame">
-        <canvas class="preview" width="20" height="32"></canvas>
-        <div class="opts">
-          <div class="step-title">Step 2 of 2 &middot; Your look</div>
-          ${[['skin', 'Skin', PLAYER_SKIN], ['hair', 'Hair', PLAYER_HAIR], ['shirt', 'Shirt', PLAYER_SHIRT]].map(([k, l, arr]) => `<div class="optrow"><span>${l}</span><span class="sw" data-k="${k}">${arr.map((c, i) => `<b style="background:${c}" data-i="${i}" class="${i === app[k] ? 'on' : ''}"></b>`).join('')}</span></div>`).join('')}
-          <div class="optrow"><span>Hair style</span><span><button class="btn sm ghost" data-st="-1">&lt;</button> <span id="ng-style">${PLAYER_HAIRSTYLE[app.style]}</span> <button class="btn sm ghost" data-st="1">&gt;</button></span></div>
-          <div style="display:flex;gap:.5em;margin-top:.4em"><button class="btn ghost" data-back>Back</button><button class="btn green" data-go style="flex:1">Set Sail</button></div>
-        </div>
+    el.innerHTML = `<div class="logo" style="font-size:clamp(22px,5vmin,46px)">${tr('Nice to meet you')}, ${name}!</div>
+      <div class="newgame frame wide" style="flex-direction:column">
+        <div class="step-title">${tr('Step 2 of 2')} &middot; ${tr('Your look')}</div>
+        <div id="ng-appear"></div>
+        <div style="display:flex;gap:.5em;margin-top:.4em"><button class="btn ghost" data-back>${tr('Back')}</button><button class="btn green" data-go style="flex:1">${tr('Set Sail')}</button></div>
       </div>`;
-    const cv = el.querySelector('.preview');
-    let frame = 2, dir = 0;
-    const draw = () => { this._pc = characterCanvas(playerLook(app)); paint(); };
-    const paint = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 20, 32); g.drawImage(this._pc, frame * 20, dir * 32, 20, 32, 0, 0, 20, 32); };
-    draw();
-    const anim = setInterval(() => {
-      if (!document.body.contains(cv)) return clearInterval(anim);
-      frame = frame >= 5 ? 2 : frame + 1; if (Math.random() < 0.05) dir = (dir + 1) % 4; paint();
-    }, 170);
-    el.querySelectorAll('.sw').forEach((sw) => sw.querySelectorAll('b').forEach((b) => b.onclick = () => {
-      app[sw.dataset.k] = +b.dataset.i; sw.querySelectorAll('b').forEach((x) => x.classList.toggle('on', x === b)); G.audio.sfx('click'); draw();
-    }));
-    el.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => {
-      app.style = (app.style + +b.dataset.st + PLAYER_HAIRSTYLE.length) % PLAYER_HAIRSTYLE.length;
-      el.querySelector('#ng-style').textContent = PLAYER_HAIRSTYLE[app.style]; G.audio.sfx('click'); draw();
-    });
-    el.querySelector('[data-back]').onclick = () => { clearInterval(anim); this.newGameForm(app, name); };
+    const stop = appearanceEditor(el.querySelector('#ng-appear'), app);
+    el.querySelector('[data-back]').onclick = () => { stop(); this.newGameForm(app, name); };
     el.querySelector('[data-go]').onclick = async () => {
-      clearInterval(anim);
+      stop();
       G.audio.sfx('quest');
       await SaveSystem.remove('slot1');
       this.start(newState(name, app), true);

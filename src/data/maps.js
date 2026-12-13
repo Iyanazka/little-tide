@@ -175,7 +175,8 @@ function tidehaven(season) {
   m.rect(26, 12, 1, 3, T.PATH); m.rect(36, 12, 1, 3, T.PATH); m.rect(15, 6, 1, 15, T.PATH); m.rect(47, 23, 1, 4, T.PATH); m.rect(5, 23, 1, 6, T.PATH);
   m.obj('inn', 26, 11); m.inter_(26, 11, { kind: 'shop', shop: 'inn', npc: 'lena', block: true });
   m.obj('bakery', 36, 11); m.inter_(36, 11, { kind: 'shop', shop: 'bakery', npc: 'bram', block: true });
-  m.obj('townhall', 15, 5); m.inter_(15, 5, { kind: 'sign', text: 'Tidehaven Town Hall. A fresh notice is nailed to the door: "HARBOR REDEVELOPMENT PLAN - by order of Mayor T. Pike."', block: true });
+  m.obj('townhall', 15, 5); m.inter_(15, 5, { kind: 'townhall', block: true });
+  m.obj('glint', 46, 36); m.inter_(46, 36, { kind: 'secret', id: 'lena_ring', glint: true });
   m.obj('house_pink', 47, 27); m.inter_(47, 27, { kind: 'sign', text: 'The clinic and home of Rosa Fenwick. A sign reads: "Scraped knees fixed. Broken hearts listened to."', block: true });
   m.obj('house_teal', 5, 28); m.inter_(5, 28, { kind: 'sign', text: 'Bram the baker\'s house. It smells like cinnamon even from out here.', block: true });
   m.obj('stall_fruit', 28, 23); m.obj('stall_flower', 34, 23);

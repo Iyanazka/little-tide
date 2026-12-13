@@ -7,7 +7,7 @@ import { RODS, UPGRADES, SPECIAL_ITEMS } from '../data/items.js';
 import { NPC_IDS } from '../data/npcs.js';
 
 export const bus = new Phaser.Events.EventEmitter();
-export const DEFAULT_SETTINGS = { music: 0.6, sfx: 0.8, ambience: 0.6, touch: 'auto', shake: true };
+export const DEFAULT_SETTINGS = { music: 0.6, sfx: 0.8, ambience: 0.6, touch: 'auto', shake: true, lang: 'en' };
 export const G = { state: null, settings: { ...DEFAULT_SETTINGS }, audio: null, ui: null, game: null, world: null, busy: false };
 export const INV_CAP = 30;
 
@@ -27,6 +27,7 @@ export function newState(name, look) {
     home: { level: 0, slots: {}, owned: [] },
     aquarium: { level: 0, fish: [], decor: [], ownedDecor: [] },
     stats: { caught: 0, earned: 0, sold: 0, playMin: 0 },
+    fund: { amount: 0, got: [] }, snacks: {}, streak: 0,
     uid: 1
   };
   return s;
@@ -127,6 +128,7 @@ export function newDay() {
     bus.emit('season', t.season);
   }
   s.weather = rollWeather(t.day, t.season, t.year);
+  if (t.year >= 2 && !s.flags.deadline_passed && !s.flags.fund_done && !s.flags.ending && s.quests.m2b?.state === 'done') { s.flags.deadline_passed = true; bus.emit('deadline'); }
   s.energy = s.maxEnergy;
   // shipping bin payout
   let pay = 0;

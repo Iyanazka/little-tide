@@ -37,6 +37,7 @@ function stateValue(o) {
     case 'rod': return S.ownedRods.some((r) => r >= o.tier) ? 1 : 0;
     case 'visit': return S.visited.includes(o.map) ? 1 : 0;
     case 'secret': return S.secrets[o.id] ? 1 : 0;
+    case 'fund': return S.fund?.amount || 0;
     default: return null;
   }
 }
@@ -130,7 +131,7 @@ export function onEvent(kind, e) {
       if (o.distinct) { if (s.seen.includes(e.fish)) continue; s.seen.push(e.fish); }
       s.prog++;
     } else if (kind === 'sell') s.prog += e.count;
-    else if (kind === 'interact') { if (o.target !== e.target) continue; s.prog = 1; }
+    else if (kind === 'interact') { if (o.target !== e.target) continue; s.prog++; }
     else continue;
     if (s.prog >= (o.count || 1)) advance(q.id); else bus.emit('quests');
   }

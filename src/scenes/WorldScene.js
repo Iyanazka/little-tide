@@ -16,8 +16,10 @@ import { FISH_BY_ID, RARITY } from '../data/fish.js';
 import { FURNITURE, HOME_LEVELS, BOOKS } from '../data/items.js';
 import { buildCharacterSheet, portraitURL, playerLook } from '../art/characters.js';
 import { SEASONS } from '../art/palettes.js';
-import { talkTarget, deliverTarget, completeTalk, offerFor, startQuest, currentObjective, isActive, evaluate } from '../systems/quests.js';
+import { talkTarget, deliverTarget, completeTalk, offerFor, startQuest, currentObjective, isActive, isDone, evaluate } from '../systems/quests.js';
 import { Panels } from '../ui/panels.js';
+import { Hotbar } from '../ui/hotbar.js';
+import { Life } from '../systems/life.js';
 
 const DIRS = ['down', 'left', 'right', 'up'];
 const DV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -69,6 +71,7 @@ export class WorldScene extends Phaser.Scene {
     this.npcs.refresh(true);
     this.fishing = new FishingController(this);
     this.spawnCritters();
+    this.life = new Life(this);
     this.foliage = {};
     for (const sp of this.R.sprites) { const t = sp.obData.type; if (t === 'tallgrass' || t === 'flowers' || t === 'reeds') this.foliage[sp.obData.x + ',' + sp.obData.y] = sp; }
     this.period = period(S.time.min);
@@ -146,13 +149,14 @@ export class WorldScene extends Phaser.Scene {
     this.fishing.update(blocking && !this.fishing.active() ? 0 : dt);
     if (!blocking && !this.fishing.active()) this.handleMovement(dt);
     else if (!this.fishing.active()) this.idle();
-    if (this.fishing.active()) { const fr = this.fishing.frameFor(); if (fr !== null) { this.player.anims.stop(); this.player.setFrame(this.dirRow() * 9 + fr); } }
+    if (this.fishing.active()) { const fr = this.fishing.frameFor(); if (fr !== null) { this.player.anims.stop(); this.player.setFrame(this.dirRow() * 10 + fr); } }
     this.player.setDepth(this.player.y);
     this.shadow.setPosition(this.player.x, this.player.y - 1);
     if (!blocking) this.handleActions();
     else G.ui.prompt(null);
     this.updateHomeFish(dt);
     this.updateCritters(blocking ? 0 : dt);
+    this.life.update(dt);
     this.areaT -= dt;
     if (this.areaT <= 0) { this.areaT = 400; this.updateArea(); }
   }
@@ -171,6 +175,7 @@ export class WorldScene extends Phaser.Scene {
       if (!this.textures.exists(key)) continue;
       const spr = this.add.sprite(c.x * 16 + 8, c.y * 16 + 14, key, 0).setOrigin(0.5, 1).setDepth(c.y * 16 + 14);
       if (c.color) spr.setTint(Phaser.Display.Color.HexStringToColor(c.color).color);
+      if (c.type === 'gull' && !G.state.secrets.golden_gull && Math.random() < 0.08) { c.golden = true; spr.setTint(0xffd040); }
       const ak = 'a_' + key;
       if (this.anims.exists(ak)) spr.play({ key: ak, startFrame: Math.floor(Math.random() * 2) });
       this.critters.push({ ...c, spr, hx: c.x, hy: c.y, tx: c.x, ty: c.y, wait: 1000 + Math.random() * 3000, moving: false, flying: false });
@@ -214,9 +219,17 @@ export class WorldScene extends Phaser.Scene {
     if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) { this.idle(); return; }
     const speed = (run ? 108 : 66) * dt / 1000;
     let nx = p.x + x * speed, ny = p.y + y * speed;
-    if (!this.feetBlocked(nx, p.y)) p.x = nx;
-    if (!this.feetBlocked(p.x, ny)) p.y = ny;
-    this.facing = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : (y < 0 ? 'up' : 'down');
+    let movedX = false, movedY = false;
+    if (!this.feetBlocked(nx, p.y)) { p.x = nx; movedX = true; }
+    if (!this.feetBlocked(p.x, ny)) { p.y = ny; movedY = true; }
+    // corner assist: slide around tile corners when walking straight into them
+    if (!movedX && Math.abs(x) > 0.5 && Math.abs(y) < 0.3) for (const o of [3, -3]) if (!this.feetBlocked(nx, p.y + o)) { p.y += Math.sign(o) * speed * 0.8; break; }
+    if (!movedY && Math.abs(y) > 0.5 && Math.abs(x) < 0.3) for (const o of [3, -3]) if (!this.feetBlocked(p.x + o, ny)) { p.x += Math.sign(o) * speed * 0.8; break; }
+    // facing with hysteresis so diagonal walking does not flicker between directions
+    const hx = x < 0 ? 'left' : 'right', vy = y < 0 ? 'up' : 'down';
+    const ax = Math.abs(x), ay = Math.abs(y);
+    if (ax > 0.25 && ay > 0.25) { if (this.facing !== hx && this.facing !== vy) this.facing = ax >= ay ? hx : vy; }
+    else this.facing = ax > ay ? hx : vy;
     p.play(`player_${run ? 'run' : 'walk'}_${this.facing}`, true);
     this.stepT -= dt;
     if (this.stepT <= 0) {
@@ -288,7 +301,7 @@ export class WorldScene extends Phaser.Scene {
     G.ui.prompt(t ? this.label(t) : null);
     if (Input.justPressed('interact')) {
       Input.consume('interact');
-      if (t) { this.player.setFrame(this.dirRow() * 9 + 8); this.interact(t); return; }
+      if (t) { this.player.setFrame(this.dirRow() * 10 + 8); this.interact(t); return; }
     }
     if (Input.justPressed('fish')) {
       Input.consume('fish');
@@ -296,6 +309,7 @@ export class WorldScene extends Phaser.Scene {
       else this.fishing.start();
       return;
     }
+    for (let i = 1; i <= 9; i++) if (Input.justPressed('slot' + i)) return Hotbar.use(i - 1);
     if (Input.justPressed('inventory')) return Panels.openMenu('bag');
     if (Input.justPressed('journal')) return Panels.openMenu('journal');
     if (Input.justPressed('map')) return Panels.openMenu('map');
@@ -339,6 +353,7 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       case 'lighthouse': return this.lighthouseInteract();
+      case 'townhall': return this.townhallInteract();
       case 'secret': return this.secretInteract(it);
       case 'bed': {
         await G.ui.dialog([{ s: 'narrator', t: 'Your bed. It smells faintly of lavender.' }, { choices: [{ t: 'Sleep until morning (save game)', action: () => this.sleep() }, { t: 'Not yet' }] }]);
@@ -391,8 +406,27 @@ export class WorldScene extends Phaser.Scene {
       }
     }
   }
+  async townhallInteract() {
+    const S = G.state, o = currentObjective('m7b');
+    if (o && o.target === 'archive') {
+      if (!isNight(S.time.min)) return G.ui.dialog([{ s: 'narrator', t: 'The archive door at the back is locked during the day. Come back at night.' }]);
+      G.audio.sfx('door', { rate: 0.8 });
+      await G.ui.dialog(DIALOGS.m7b_archive);
+      bus.emit('interact', 'archive');
+      return;
+    }
+    if (isDone('m2b')) return Panels.openFund();
+    return G.ui.dialog([{ s: 'narrator', t: 'Tidehaven Town Hall. A fresh notice is nailed to the door: "HARBOR REDEVELOPMENT PLAN - by order of Mayor T. Pike."' }]);
+  }
   async lighthouseInteract() {
     const S = G.state;
+    const o7 = currentObjective('m7b');
+    if (o7 && o7.target === 'lighthouse_search') {
+      G.audio.sfx('door', { rate: 0.7 });
+      await G.ui.dialog(DIALOGS.m7b_log);
+      bus.emit('interact', 'lighthouse_search');
+      return;
+    }
     const o = currentObjective('m8');
     if (o && o.kind === 'interact') {
       const per = period(S.time.min);
@@ -468,6 +502,7 @@ export class WorldScene extends Phaser.Scene {
       if (tt) {
         await G.ui.dialog(DIALOGS[tt.obj.dialog] || []);
         if (tt.obj.dialog === 'm7_keeper') flag('keeper_met', true);
+        if (tt.obj.dialog === 'm7b_brask') giveItem('lighthouse_key');
         completeTalk(tt.id);
         return;
       }
@@ -532,6 +567,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   dayIdx() { return dayIndex(); }
+  easterWord(w) {
+    if (w === 'wren' && !G.state.secrets.wren_word) this.discover('wren_word');
+    if (w === 'pip') { G.audio.sfx('meow', { rate: 1.6 }); G.ui.toast('Somewhere, Pip sneezes.', 'star'); }
+  }
   critterInteract(c) {
     const S = G.state;
     if (c.type === 'cat') {
@@ -543,6 +582,13 @@ export class WorldScene extends Phaser.Scene {
       if (S.flags[k] !== d) { S.flags[k] = d; S.energy = Math.min(S.maxEnergy, S.energy + 5); bus.emit('energy'); return G.ui.toast(`${c.name || 'The cat'} purrs happily. (+5 energy)`, 'heart'); }
       return G.ui.toast(`${c.name || 'The cat'} purrs.`, 'heart');
     }
+    if (c.type === 'chicken' && currentObjective('q_chickens')?.target === 'chicken') {
+      G.audio.sfx('cluck'); c.flying = true;
+      this.tweens.add({ targets: c.spr, x: 5 * 16, y: 22 * 16, alpha: 0, duration: 900, onComplete: () => c.spr.destroy() });
+      bus.emit('interact', 'chicken');
+      return G.ui.toast('You shoo the chicken back home!', 'star');
+    }
+    if (c.golden && !S.secrets.golden_gull) { c.golden = false; return this.discover('golden_gull'); }
     if (c.type === 'chicken') { G.audio.sfx('cluck'); this.tweens.add({ targets: c.spr, y: c.spr.y - 4, duration: 100, yoyo: true, repeat: 1 }); return G.ui.toast('Bawk!', 'star'); }
     G.audio.sfx('gull');
   }
@@ -614,6 +660,11 @@ export class WorldScene extends Phaser.Scene {
     const lines = [];
     if (passedOut) lines.push({ s: 'narrator', t: `You passed out from exhaustion. Hollis found you and carried you home, grumbling the whole way.${passedOut.lost ? ` (You dropped ${passedOut.lost} coins.)` : ''}` });
     if (pay) lines.push({ s: 'narrator', t: `The shipping bin was collected overnight. You earned ${pay} coins.` });
+    if (S.flags.deadline_passed && !S.flags.deadline_told) {
+      S.flags.deadline_told = true;
+      lines.push({ s: 'narrator', t: 'Winter is over. Brinewell Company barges have anchored outside the harbor, waiting.' });
+      lines.push({ s: 'mayor', t: 'The deadline has passed, {name}. I have convinced them to wait... for now. But until the harbor is saved, they are charging double for every ferry.' });
+    }
     lines.push({ s: 'narrator', t: `Good morning! Today's forecast: ${{ sunny: 'clear skies', cloudy: 'clouds', rain: S.time.season === 3 ? 'snow' : 'rain', storm: 'a storm (rare fish are restless!)', fog: 'thick fog' }[w]}.` });
     G.ui.dialog(lines);
   }

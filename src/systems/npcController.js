@@ -42,7 +42,10 @@ export class NpcController {
       spr.play({ key: `npc_${id}_idle_down`, startFrame: Math.floor(Math.random() * 3) });
       const mark = sc.add.image(x, y - 38, 'icon_exclaim').setDepth(9100).setVisible(false);
       if (!instant) { spr.setAlpha(0); sc.tweens.add({ targets: spr, alpha: 1, duration: 600 }); }
-      this.npcs[id] = { id, spr, mark, home: spot, tx: spot[0], ty: spot[1], wait: 1000 + Math.random() * 3000, moving: false, dir: 'down', talking: false };
+      const loc = npcLocation(id);
+      const w = NPCS[id].work && loc && loc[1] === NPCS[id].work.spot ? NPCS[id].work : null;
+      this.npcs[id] = { id, spr, mark, home: spot, tx: spot[0], ty: spot[1], wait: 1000 + Math.random() * 3000, moving: false, dir: 'down', talking: false, work: w, wt: Math.random() * 500, wf: 0 };
+      if (w) { this.npcs[id].dir = w.dir; spr.play(`npc_${id}_idle_${w.dir}`); }
     }
   }
   setFacing(n, dir) {
@@ -52,10 +55,16 @@ export class NpcController {
   }
   update(dt) {
     const sc = this.scene;
+    if (!this.gfx) {
+      this.gfx = sc.add.graphics().setDepth(4990);
+      this.fx = sc.add.particles(0, 0, 'dot', { lifespan: 600, speed: { min: 8, max: 22 }, angle: { min: 200, max: 340 }, gravityY: 60, alpha: { start: 1, end: 0 }, scale: 0.6, emitting: false }).setDepth(5000);
+    }
+    this.gfx.clear();
     for (const n of Object.values(this.npcs)) {
       const show = npcHasMarker(n.id) && !n.talking;
       n.mark.setVisible(show);
       if (show) n.mark.setPosition(n.spr.x, n.spr.y - 40 + Math.sin(sc.time.now / 200) * 2);
+      if (n.work && !n.talking && n.spr.active) { this.doWork(n, dt); continue; }
       if (n.talking || n.moving) continue;
       n.wait -= dt;
       if (n.wait > 0) continue;
@@ -73,6 +82,38 @@ export class NpcController {
         onUpdate: () => n.spr.setDepth(n.spr.y),
         onComplete: () => { n.moving = false; if (!n.talking && n.spr.active) n.spr.play(`npc_${n.id}_idle_${dir}`, true); }
       });
+    }
+  }
+  doWork(n, dt) {
+    const sc = this.scene, w = n.work, rowI = ['down', 'left', 'right', 'up'].indexOf(w.dir);
+    n.wt -= dt;
+    const x = n.spr.x, y = n.spr.y;
+    if (w.type === 'fish') {
+      if (n.spr.anims.isPlaying) n.spr.anims.stop();
+      n.spr.setFrame(rowI * 10 + 7);
+      const dv = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[w.dir];
+      const hand = [x + dv[0] * 7, y - 13 + (dv[1] < 0 ? -4 : 0)], tip = [x + dv[0] * 16 + (dv[1] ? 6 : 0), y - 22 + dv[1] * 6];
+      const bob = [x + dv[0] * 34, y - 4 + dv[1] * 28 + Math.sin(sc.time.now / 400) * 1];
+      this.gfx.lineStyle(1, 0x7a4e34, 1).lineBetween(hand[0], hand[1], tip[0], tip[1]);
+      this.gfx.lineStyle(1, 0xf4f0e8, 0.7).lineBetween(tip[0], tip[1], bob[0], bob[1]);
+      this.gfx.fillStyle(0xe8453a, 1).fillRect(bob[0] - 1, bob[1] - 1, 2, 2);
+      if (n.wt <= 0) { n.wt = 4000 + Math.random() * 5000; }
+      return;
+    }
+    if (n.wt > 0) return;
+    n.wt = w.type === 'speech' ? 900 : 420;
+    n.wf = 1 - n.wf;
+    if (n.spr.anims.isPlaying) n.spr.anims.stop();
+    n.spr.setFrame(rowI * 10 + (n.wf ? 8 : w.type === 'sweep' ? 2 : 0));
+    const near = Math.hypot(sc.player.x - x, sc.player.y - y) < 90;
+    const colors = { chop: 0xd8f0ff, hammer: 0xc8a070, knead: 0xffffff, sweep: 0xd8c8a8, rope: 0xd8cfb0, paint: [0xe8453a, 0x3d92c6, 0xf0c040] };
+    if (n.wf && colors[w.type]) {
+      const c = colors[w.type];
+      this.fx.setParticleTint(Array.isArray(c) ? c[Math.floor(Math.random() * c.length)] : c);
+      this.fx.emitParticleAt(x + (w.dir === 'up' ? 0 : 6), y - (w.type === 'sweep' ? 2 : 10), 2);
+      if (near && w.type === 'hammer') G.audio.sfx('step_wood', { vol: 0.25, rate: 1.6 });
+      if (near && w.type === 'chop') G.audio.sfx('step_stone', { vol: 0.2, rate: 1.4 });
+      if (near && w.type === 'sweep' && Math.random() < 0.5) G.audio.sfx('rustle', { vol: 0.12, rate: 1.3 });
     }
   }
   nearest(px, py, maxD = 22) {

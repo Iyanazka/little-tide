@@ -13,8 +13,8 @@ export function available(mapId, water) {
   );
 }
 
-export function pickFish(mapId, water) {
-  const g = gear();
+export function pickFish(mapId, water, bonusLuck = 0) {
+  const g = { ...gear() }; g.luck += bonusLuck;
   const w = effectiveWeather(G.state, mapId);
   let pool = available(mapId, water);
   if (!pool.length) pool = FISH.filter((f) => f.maps.includes(mapId) && f.rarity === 'common');

@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { G } from '../core/game.js';
 import { Input } from '../core/input.js';
 import { RARITY } from '../data/fish.js';
+import { tr } from '../core/i18n.js';
 
 export class FishingScene extends Phaser.Scene {
   constructor() { super('Fishing'); }
@@ -16,6 +17,9 @@ export class FishingScene extends Phaser.Scene {
     this.fishY = 0.4; this.fishT = 0.5; this.fishV = 0;
     this.progress = 0.28; this.tension = 0;
     this.thrash = 0; this.nextMove = 0; this.t = 0; this.done = false;
+    this.everOut = false; this.chest = Math.random() < 0.3 ? { y: 0.15 + Math.random() * 0.7, p: 0, at: 1.5 + Math.random() * 3, got: false } : null;
+    this.chestImg = this.add.image(0, 0, 'icon_chest').setVisible(false);
+    this.fx = this.add.text(0, 0, '', { fontFamily: 'Pixelify Sans, monospace', fontSize: '16px', color: '#ffe08a', stroke: '#22192c', strokeThickness: 5 }).setOrigin(0.5);
     this.pointer = false;
     this.input.on('pointerdown', (p) => { if (!this.isTouchButton(p)) this.pointer = true; });
     this.input.on('pointerup', () => { this.pointer = false; });
@@ -40,11 +44,12 @@ export class FishingScene extends Phaser.Scene {
     this.x0 = Math.round(W * 0.5 + Math.min(W * 0.18, 160)) ;
     this.y0 = Math.round(H * 0.5 - this.barH / 2);
     this.fishImg.setScale(s);
+    this.chestImg?.setScale(s * 1.4);
     this.label.setFontSize(10 + 4 * s).setPosition(this.x0 + this.barW / 2 + 8 * s, this.y0 - 8 * s);
     this.hint.setFontSize(8 + 3 * s).setPosition(this.x0 + this.barW / 2 + 8 * s, this.y0 + this.barH + 12 * s);
     const r = RARITY[this.pick.fish.rarity];
-    this.label.setText(r.tier >= 3 ? `${r.label}!` : 'Fish on!').setColor(r.tier >= 3 ? r.color : '#fff6dc');
-    this.hint.setText(G.ui.touch ? 'Hold FISH to reel up' : 'Hold SPACE to reel up');
+    this.label.setText(r.tier >= 3 ? `${tr(r.label)}!` : tr('Fish on!')).setColor(r.tier >= 3 ? r.color : '#fff6dc');
+    this.hint.setText(tr(G.ui.touch ? 'Hold FISH to reel up' : 'Hold SPACE to reel up'));
   }
   holding() { return Input.isHeld('fish') || Input.isHeld('interact') || this.pointer; }
   update(time, dtms) {
@@ -85,6 +90,12 @@ export class FishingScene extends Phaser.Scene {
     this.tension = Phaser.Math.Clamp(this.tension, 0, 1);
     // progress
     const inZone = this.fishY >= this.zoneY && this.fishY <= this.zoneY + this.zoneH;
+    if (!inZone && this.t > 0.6) this.everOut = true;
+    if (this.chest && !this.chest.got && this.t > this.chest.at) {
+      const c = this.chest, inC = c.y >= this.zoneY && c.y <= this.zoneY + this.zoneH;
+      c.p = Math.max(0, c.p + (inC ? 0.7 : -0.2) * dt);
+      if (c.p >= 1) { c.got = true; G.audio.sfx('coin'); this.flash('Treasure!'); }
+    }
     if (inZone) this.progress += (0.24 - d * 0.06) * dt;
     else this.progress -= (0.13 + d * 0.15) * (1 - g.resist) * dt;
     this.progress = Phaser.Math.Clamp(this.progress, 0, 1);
@@ -92,6 +103,7 @@ export class FishingScene extends Phaser.Scene {
     if (this.progress >= 1) return this.end(true);
     if (this.progress <= 0) return this.end(false, 'escape');
     if (this.tension >= 1) return this.end(false, 'snap');
+    if (this.thrash > 0 && Math.random() < 0.02) this.flash('It\'s thrashing! Ease off!', '#ff8a7a');
     this.draw(inZone);
   }
   draw(inZone) {
@@ -115,6 +127,13 @@ export class FishingScene extends Phaser.Scene {
     const fy = Y + H * (1 - this.fishY);
     this.fishImg.setPosition(X + W / 2, fy).setAngle(this.thrash > 0 ? Math.sin(this.t * 40) * 12 : Math.sin(this.t * 6) * 4);
     this.fishImg.setTint(this.thrash > 0 ? 0xff6a5a : 0x2a2040);
+    // treasure chest
+    const c = this.chest;
+    if (c && !c.got && this.t > c.at) {
+      const cy = Y + H * (1 - c.y);
+      this.chestImg.setVisible(true).setPosition(X + W / 2, cy).setAlpha(0.7 + 0.3 * Math.sin(this.t * 8));
+      px(X - 6 * s, cy - 6 * s, 3 * s, 12 * s, 0x3a2630); px(X - 6 * s, cy + 6 * s - 12 * s * c.p, 3 * s, 12 * s * c.p, 0xf0c040);
+    } else this.chestImg.setVisible(false);
     // progress bar
     const bx = X + W + 6 * s, bw = 8 * s;
     px(bx, Y, bw, H, 0x3a2630);
@@ -125,9 +144,17 @@ export class FishingScene extends Phaser.Scene {
     px(X - 5 * s, ty - s, W + 26 * s, 6 * s, 0x22192c);
     px(X - 4 * s, ty, (W + 24 * s) * this.tension, 4 * s, this.tension > 0.7 ? 0xe8453a : 0xf0a040);
   }
+  flash(text, color = '#ffe08a') {
+    this.fx.setText(tr(text)).setColor(color).setPosition(this.x0 + this.barW / 2, this.y0 - 30 * this.S).setFontSize(10 + 5 * this.S).setAlpha(1).setScale(0.6);
+    this.tweens.killTweensOf(this.fx);
+    this.tweens.add({ targets: this.fx, scale: 1, duration: 200, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: this.fx, alpha: 0, delay: 700, duration: 300 });
+  }
   end(ok, reason) {
     this.done = true;
-    this.g.clear();
-    this.tweens.add({ targets: this.cameras.main, alpha: 0, duration: 160, onComplete: () => { const cb = this.data_.onDone; this.scene.stop(); cb(ok, reason); } });
+    this.g.clear(); this.chestImg.setVisible(false);
+    const extra = { perfect: ok && !this.everOut, treasure: !!this.chest?.got };
+    if (extra.perfect) this.flash('PERFECT!');
+    this.tweens.add({ targets: this.cameras.main, alpha: 0, delay: extra.perfect ? 450 : 0, duration: 160, onComplete: () => { const cb = this.data_.onDone; this.scene.stop(); cb(ok, reason, extra); } });
   }
 }

@@ -2,6 +2,7 @@
 // Schedules map a time period to [mapId, spotName]. null = at home / not visible.
 export const NPCS = {
   mira: {
+    work: { spot: 'mira_shop', type: 'chop', dir: 'down' },
     name: 'Mira Reed', role: 'Fishmonger', map: 'tidehaven',
     personality: 'Quick-witted and sharp-tongued, fiercely loyal, secretly sentimental.',
     background: 'Runs the fish market her father Tomas built. He vanished in the Long Storm twelve years ago, and she has never forgiven the harbor master.',
@@ -21,6 +22,7 @@ export const NPCS = {
     highLines: ['You know, {name}, Tidehaven feels a little less empty since you came.', 'I saved you the good ice today. Do not make it weird.']
   },
   brask: {
+    work: { spot: 'brask_dock', type: 'rope', dir: 'down' },
     name: 'Captain Odile Brask', role: 'Harbor Master', map: 'tidehaven',
     personality: 'Stern, dutiful and dry-humoured, carrying a guilt she never talks about.',
     background: 'Commanded the harbor during the Long Storm. She ferries travellers between the islands and watches the dark lighthouse every night.',
@@ -39,6 +41,7 @@ export const NPCS = {
     highLines: ['You have your grandmother\'s patience, {name}. That is a rare thing.']
   },
   hollis: {
+    work: { spot: 'hollis_pier', type: 'fish', dir: 'left' },
     name: 'Hollis Grime', role: 'Tackle Shop Owner', map: 'tidehaven',
     personality: 'Grumpy, theatrical, terrible jokes, enormous heart.',
     background: 'Wren\'s oldest fishing rival and best friend. Has sold rods in Tidehaven for forty years.',
@@ -57,6 +60,7 @@ export const NPCS = {
     highLines: ['Wren would be proud of you. Do not let it go to your head.']
   },
   juniper: {
+    work: { spot: 'juniper_shop', type: 'hammer', dir: 'down' },
     name: 'Juniper Vale', role: 'Carpenter', map: 'tidehaven',
     personality: 'Bubbly, creative, easily distracted by pretty driftwood.',
     background: 'Moved to Tidehaven five years ago and fixed half the village roofs. Builds furniture and aquarium decor.',
@@ -94,6 +98,7 @@ export const NPCS = {
     highLines: ['You are basically my hero. Second hero. First is a fish.']
   },
   fern: {
+    work: { spot: 'fern_river', type: 'fish', dir: 'left' },
     name: 'Fern Ashdown', role: 'Forest Warden', map: 'woods',
     personality: 'Quiet, poetic, observant. Speaks to trees and means it.',
     background: 'Guards Whispering Woods and its rivers. Wren used to visit every autumn to fish the river with her.',
@@ -112,6 +117,7 @@ export const NPCS = {
     highLines: ['The woods have accepted you, {name}. I can tell. The birds stopped gossiping.']
   },
   selene: {
+    work: { spot: 'selene_shore', type: 'fish', dir: 'up' },
     name: 'Selene Hart', role: 'Astronomer', map: 'lake',
     personality: 'Dreamy, gentle, a little absent-minded, wise about loss.',
     background: 'Came to Moonlight Lake to map the stars and stayed to study the ruins. Lost her own sister years ago.',
@@ -130,6 +136,7 @@ export const NPCS = {
     highLines: ['You remind me that people come back, even when the sky is dark for a long time.']
   },
   kai: {
+    work: { spot: 'kai_dock', type: 'fish', dir: 'down' },
     name: 'Kai Nalu', role: 'Boatbuilder & Surfer', map: 'coast',
     personality: 'Loud, sunny, competitive, impossible to dislike.',
     background: 'Builds boats with his grandmother on the Sunlit Coast. Has been chasing the Coralcrown Marlin since he was eight.',
@@ -149,6 +156,7 @@ export const NPCS = {
     highLines: ['You are officially my fishing rival. That is the highest honour I have.']
   },
   coral: {
+    work: { spot: 'coral_pools', type: 'sweep', dir: 'down' },
     name: 'Nana Coral', role: 'Storyteller', map: 'coast',
     personality: 'Warm, funny, sharp as a fishhook, knows every story on the coast.',
     background: 'Kai\'s grandmother. Pulled more sailors out of the sea than anyone alive. Wren\'s confidante.',
@@ -167,6 +175,7 @@ export const NPCS = {
     highLines: ['Wren would sit right where you are standing. You have her laugh.']
   },
   bram: {
+    work: { spot: 'bram_shop', type: 'knead', dir: 'down' },
     name: 'Bram Oakley', role: 'Baker', map: 'tidehaven',
     personality: 'Big laugh, flour everywhere, cries at sad songs and is proud of it.',
     background: 'Runs the Tidehaven bakery. His late wife Elsie sang in the harbor choir that Tomas Reed used to lead.',
@@ -184,6 +193,7 @@ export const NPCS = {
     highLines: ['I named a pastry after you, {name}. It is a fish-shaped bun. Very popular.']
   },
   lena: {
+    work: { spot: 'lena_inn', type: 'sweep', dir: 'down' },
     name: 'Lena Marsh', role: 'Innkeeper', map: 'tidehaven',
     personality: 'Sharp ears, warm tea, knows every rumour before it happens.',
     background: 'Runs The Salty Lantern inn. Hears everything, repeats only half of it.',
@@ -202,6 +212,7 @@ export const NPCS = {
     highLines: ['For you, {name}, the gossip is free. And so is the tea.']
   },
   mayor: {
+    work: { spot: 'mayor_plaza', type: 'speech', dir: 'down' },
     name: 'Mayor Thaddeus Pike', role: 'Mayor of Tidehaven', map: 'tidehaven',
     personality: 'Pompous, theatrical, secretly terrified of the town dying on his watch.',
     background: 'Grew up poor in Tidehaven. Believes selling the harbor to the Brinewell Company is the only way to keep the village alive.',
@@ -219,6 +230,7 @@ export const NPCS = {
     highLines: ['Perhaps... perhaps I was too hasty about the harbor, {name}.']
   },
   rosa: {
+    work: { spot: 'rosa_clinic', type: 'sweep', dir: 'down' },
     name: 'Rosa Fenwick', role: 'Village Nurse', map: 'tidehaven',
     personality: 'Calm in a crisis, fiercely protective, laughs with her whole body.',
     background: 'Pip\'s mother and Tidehaven\'s only nurse. Twelve years ago she nearly lost Pip in the Long Storm.',
@@ -237,6 +249,7 @@ export const NPCS = {
     highLines: ['Thank you for looking out for my boy, {name}.']
   },
   ezra: {
+    work: { spot: 'ezra_beach', type: 'paint', dir: 'up' },
     name: 'Ezra Vane', role: 'Travelling Painter', map: 'tidehaven',
     personality: 'Soft-spoken, observant, carries a guilty secret in his sketchbook.',
     background: 'Arrived last spring to "paint the coast". Paints the dark lighthouse every single day.',
@@ -254,6 +267,7 @@ export const NPCS = {
     highLines: ['I am glad I met you, {name}. You make me want to be honest.']
   },
   keeper: {
+    work: { spot: 'keeper_falls', type: 'fish', dir: 'right' },
     name: 'The Keeper', role: 'Hermit of the Highlands', map: 'highlands',
     personality: 'Soft-spoken, kind, haunted by a past he cannot remember.',
     background: 'Found half-frozen after the Long Storm with no memory. Has guarded the Echo Tarn and its glowing koi ever since.',

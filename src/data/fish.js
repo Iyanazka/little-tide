@@ -195,6 +195,9 @@ export const FISH = [
   F('highland_grayling', 'Highland Grayling', 'common', ['highlands'], ['river'], 34, 24, [20, 40], 'smooth',
     { body: '#8a8a9a', belly: '#e8e8f0', fin: '#a87aa8', len: 20, h: 7, dorsal: 6, pattern: 'spots', mark: '#5a5a6a' },
     'Its huge purple dorsal fin waves like a little flag in the current.'),
+  F('rubber_duck', 'Rubber Duck', 'rare', ['tidehaven'], ['pond'], 7, 5, [8, 9], 'floater',
+    { body: '#f8d030', belly: '#ffe878', fin: '#f08a20', shape: 'duck' },
+    'Squeak. It has been floating in the pond for years. Nobody knows who owns it. Probably Pip.', { weather: ['rain'] }),
 ];
 
 export const FISH_BY_ID = Object.fromEntries(FISH.map((f) => [f.id, f]));

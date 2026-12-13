@@ -50,6 +50,12 @@ const ICONS = {
   bed: ['............', '............', 'kk..........', 'kskkkkkkkkkk', 'kswwkrrrrrrk', 'ksswkrrrrrrk', 'kkkkkkkkkkkk', 'knnnnnnnnnnk', 'kN........Nk', 'kk........kk', '............', '............'],
   save: ['kkkkkkkkkk..', 'kbbwwwwwbbk.', 'kbbwwwwwbbbk', 'kbbwwwwwbbbk', 'kbbbbbbbbbbk', 'kbbbbbbbbbbk', 'kbbkkkkkkbbk', 'kbkwwwwwwkbk', 'kbkwggggwkbk', 'kbkwwwwwwkbk', 'kkkkkkkkkkkk', '............'],
   scroll: ['.kkkkkkkkkk.', 'kSsssssssSSk', '.kssssssssk.', '.ksGGGGGGsk.', '.kssssssssk.', '.ksGGGGGssk.', '.kssssssssk.', '.ksGGGGGGsk.', '.kssssssssk.', 'kSsssssssSSk', '.kkkkkkkkkk.', '............'],
+  snack_bread: ['............', '..kkkkkkk...', '.kooYooYok..', 'koYoooYoook.', 'kooooooooOk.', 'kOooooooOOk.', '.kOOOOOOOk..', '..kkkkkkk...', '............', '............', '............', '............'],
+  snack_bun: ['............', '...kkkkk....', '..koooook...', '.kooYoYook..', 'kooooooooOk.', 'koOooooOoOk.', '.kOooooOOk..', '..kkkkkkk...', '.....kkk....', '....kook....', '.....kk.....', '............'],
+  snack_pie: ['............', '............', '..kkkkkkkk..', '.kYoYoYoYok.', 'kooooooooook', 'kSSSSSSSSSSk', 'kSrrSrrSrrSk', '.kSSSSSSSSk.', '..kkkkkkkk..', '............', '............', '............'],
+  snack_tea: ['............', '...w..w.....', '....w..w....', '.kkkkkkkk...', '.kssssssk.k.', '.knnnnnnkkok', '.knnnnnnk.k.', '.knnnnnnkk..', '..knnnnk....', '...kkkk.....', '..kkkkkkk...', '............'],
+  snack_stew: ['............', '...w.w.w....', '............', 'kkkkkkkkkkkk', 'kollrolloork', '.kooooooook.', '.kGggggggGk.', '..kGggggGk..', '...kkkkkk...', '............', '............', '............'],
+  snack_cocoa: ['............', '...w..w.....', '............', '.kkkkkkkk...', '.kwwwwwwk.k.', '.kNNNNNNkkNk', '.kNNNNNNk.k.', '.kNNNNNNkk..', '..kNNNNk....', '...kkkk.....', '............', '............'],
   exclaim: ['....kkkk....', '...kyyyyk...', '...kyyyyk...', '...kyyyyk...', '....kyyk....', '....kyyk....', '....kyyk....', '.....kk.....', '....kkkk....', '....kyyk....', '....kkkk....', '............'],
 };
 

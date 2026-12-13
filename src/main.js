@@ -7,7 +7,9 @@ import { G, loadSettings, saveGame } from './core/game.js';
 import { Input } from './core/input.js';
 import { AudioManager } from './core/audio.js';
 import { UI } from './ui/ui.js';
-import { Panels, drawMiniMap } from './ui/panels.js';
+import { Panels, drawMiniMap, fundDaysLeft } from './ui/panels.js';
+import { Hotbar } from './ui/hotbar.js';
+import { startAutoTranslate } from './core/i18n.js';
 import * as QuestSys from './systems/quests.js';
 const { initQuests } = QuestSys;
 import { BootScene } from './scenes/BootScene.js';
@@ -27,7 +29,10 @@ async function start() {
   G.audio = new AudioManager(G.settings);
   G.ui = new UI();
   G.ui.panels = Panels;
+  G.ui.hotbar = Hotbar;
+  Hotbar.init();
   Panels.drawMiniMap = drawMiniMap;
+  Panels.fundDaysLeft = fundDaysLeft;
   initQuests();
   G.game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -44,12 +49,20 @@ async function start() {
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', () => setTimeout(fit, 250));
   G.ui.init();
+  startAutoTranslate(document.getElementById('ui'));
+  startAutoTranslate(document.getElementById('rotate'));
   G.audio.warmup();
   const persist = () => {
     if (G.state && G.world && G.world.scene.isActive()) { G.state.pos = [G.world.player.x, G.world.player.y]; G.state.facing = G.world.facing; saveGame(); }
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   window.addEventListener('pagehide', persist);
+  let typed = '';
+  window.addEventListener('keydown', (e) => {
+    if (e.target?.tagName === 'INPUT' || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-8);
+    for (const w of ['wren', 'pip']) if (typed.endsWith(w)) { G.world?.easterWord?.(w); typed = ''; }
+  });
   window.__LT = G; // debug handle
   window.__LTD = { quests: QuestSys, Panels };
 }

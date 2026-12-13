@@ -2,7 +2,8 @@
 const KEYMAP = {
   up: ['ArrowUp', 'w', 'W'], down: ['ArrowDown', 's', 'S'], left: ['ArrowLeft', 'a', 'A'], right: ['ArrowRight', 'd', 'D'],
   run: ['Shift'], interact: ['e', 'E', 'Enter'], fish: [' '], inventory: ['i', 'I'], journal: ['j', 'J'], map: ['m', 'M'],
-  menu: ['Escape'], book: ['b', 'B', 'k', 'K'], gear: ['g', 'G']
+  menu: ['Escape'], book: ['b', 'B', 'k', 'K'], gear: ['g', 'G'],
+  slot1: ['1'], slot2: ['2'], slot3: ['3'], slot4: ['4'], slot5: ['5'], slot6: ['6'], slot7: ['7'], slot8: ['8'], slot9: ['9']
 };
 const keyToAction = {};
 for (const [a, ks] of Object.entries(KEYMAP)) for (const k of ks) (keyToAction[k] ||= []).push(a);

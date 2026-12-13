@@ -84,6 +84,10 @@ export function drawFish(art, seed = 1) {
     p.rect(cx - 1, 1, 3, 2, col[3]);
     p.rect(cx - 5, 8, 2, 5, finR[3]);
     eyeAt(p, cx, 4);
+  } else if (shape === 'duck') {
+    p.ellipse(cx - 1, cy + 3, 8, 5, art.body); p.ellipse(cx - 2, cy + 4, 6, 3, art.belly || art.body);
+    p.ellipse(cx + 5, cy - 3, 4, 4, art.body); p.rect(cx + 8, cy - 3, 4, 2, art.fin); p.px(cx + 6, cy - 4, '#1d1530');
+    p.line(cx - 9, cy + 1, cx - 6, cy - 2, art.body); p.hline(cx - 4, cy + 2, 5, shade(art.body, -0.2));
   } else if (shape === 'angler') {
     const R = 8;
     for (let i = 0; i < 4; i++) p.vline(cx - R - 1 - i, cy - 2 - i, 5 + 2 * i, finR[2]);

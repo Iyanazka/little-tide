@@ -8,6 +8,8 @@ import { NPCS } from '../data/npcs.js';
 import { trackedQuest, currentObjective, objectiveProgress } from '../systems/quests.js';
 import { QUEST_BY_ID } from '../data/quests.js';
 import { MAP_INFO } from '../data/maps.js';
+import { tr } from '../core/i18n.js';
+const trLabel = (s) => s.startsWith('Talk to ') ? `${tr('Talk to')} ${s.slice(8)}` : s.startsWith('Pet ') ? s : tr(s);
 
 const $ = (id) => document.getElementById(id);
 const WEATHER_ICON = { sunny: 'sun', cloudy: 'cloud', rain: 'rain', storm: 'storm', fog: 'fog' };
@@ -30,10 +32,12 @@ export class UI {
   }
   applyTouch() {
     const t = G.settings.touch;
-    const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
     this.touch = t === 'on' || (t === 'auto' && isTouch);
     Input.touchMode = this.touch;
     $('touch').classList.toggle('hidden', !this.touch || this.hud.classList.contains('hidden'));
+    document.body.classList.toggle('is-touch', this.touch);
+    document.body.classList.toggle('is-desktop', !this.touch);
   }
   blocking() { return !!(this.panel || this.dlg || this.lock > 0); }
 
@@ -64,6 +68,7 @@ export class UI {
   // ---------------- HUD ----------------
   showHUD(on) {
     this.hud.classList.toggle('hidden', !on);
+    this.hotbar?.show(on);
     this.applyTouch();
     if (on) this.buildHUD();
   }
@@ -97,7 +102,7 @@ export class UI {
   setArea(mapName, area) {
     this._area = [mapName, area];
     const el = $('h-area'); if (!el) return;
-    el.innerHTML = `<b>${mapName}</b>${area || ''}`;
+    el.innerHTML = `<b>${mapName}</b>${area ? tr(area) : ''}`;
   }
   updateMinimap() {
     const c = $('h-mini'); if (!c || !this.panels?.drawMiniMap) return;
@@ -115,7 +120,7 @@ export class UI {
     el.textContent = clockText(t.min);
     const ic = period(t.min) === 'night' && (w === 'sunny' || w === 'cloudy') ? 'moon' : (t.season === 3 && w === 'rain' ? 'snow' : WEATHER_ICON[w]);
     $('h-wicon').src = iconURL(ic);
-    $('h-day').textContent = `${SEASONS[t.season]} ${t.day}, Year ${t.year}`;
+    $('h-day').textContent = `${tr(SEASONS[t.season])} ${t.day}, ${tr('Year')} ${t.year}`;
   }
   updateTracker() {
     const el = $('h-track'); if (!el || !G.state) return;
@@ -125,7 +130,9 @@ export class UI {
     if (!o) { el.classList.add('hidden'); return; }
     const [a, b] = objectiveProgress(q.id, o, G.state.quests[q.id].step);
     el.classList.remove('hidden');
-    el.innerHTML = `<b>${q.title}</b>${o.text}${b > 1 ? ` (${a}/${b})` : ''}`;
+    const S = G.state;
+    const fund = S.quests.m2b?.state === 'done' && !S.flags.fund_done && !S.flags.ending ? `<div class="fundline">${tr('Harbor Fund')}: ${S.fund.amount.toLocaleString()}/20,000 &middot; ${this.panels.fundDaysLeft()} ${tr('days')}</div>` : '';
+    el.innerHTML = `<b>${tr(q.title)}</b>${tr(o.text)}${b > 1 ? ` (${a}/${b})` : ''}${fund}`;
   }
   showLocation(mapId) {
     const el = $('h-loc'); if (!el) return;
@@ -137,7 +144,7 @@ export class UI {
     const p = $('prompt');
     if (!text || this.blocking()) { p.classList.add('hidden'); return; }
     const key = this.touch ? '' : '[E] ';
-    if (p._t !== text) { p.innerHTML = key + text; p._t = text; }
+    if (p._t !== text) { p.innerHTML = key + text.split(' ').map((w, i, a) => i === 0 && a.length > 2 && text.startsWith('Talk to') ? '' : w).join(' ').trim().replace(/^to /, ''); p.innerHTML = key + trLabel(text); p._t = text; }
     p.className = 'frame-dark';
   }
 
@@ -154,7 +161,7 @@ export class UI {
     if (this._deferred(() => this.toast(text, icon))) return;
     const el = document.createElement('div');
     el.className = 'toast frame';
-    el.innerHTML = `${iconHTML(icon)}<span>${text}</span>`;
+    el.innerHTML = `${iconHTML(icon)}<span>${tr(text)}</span>`;
     $('toasts').appendChild(el);
     while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 350); }, 2600);
@@ -163,7 +170,7 @@ export class UI {
     if (this._deferred(() => this.banner(kicker, title, sub))) return;
     const b = $('banner');
     b.className = 'frame';
-    b.innerHTML = `<div class="k">${kicker.toUpperCase()}</div><div class="v">${title}</div>${sub ? `<div class="muted">${sub}</div>` : ''}`;
+    b.innerHTML = `<div class="k">${tr(kicker).toUpperCase()}</div><div class="v">${tr(title)}</div>${sub ? `<div class="muted">${tr(sub)}</div>` : ''}`;
     clearTimeout(this._bT);
     this._bT = setTimeout(() => b.classList.add('hidden'), 3200);
   }
@@ -213,7 +220,7 @@ export class UI {
   }
   _say(s, t) {
     return new Promise((resolve) => {
-      const text = t.replace(/\{name\}/g, G.state?.name || 'Traveller');
+      const text = tr(t).replace(/\{name\}/g, G.state?.name || 'Traveller');
       const d = this._render(s, '<div class="text"></div><div class="next">&#9660;</div>');
       const tx = d.querySelector('.text');
       let i = 0, done = false;
@@ -238,7 +245,7 @@ export class UI {
       const st = { choices, sel: 0, resolve };
       choices.forEach((c, i) => {
         const b = document.createElement('button');
-        b.className = 'btn ghost'; b.textContent = c.t.replace(/\{name\}/g, G.state.name);
+        b.className = 'btn ghost'; b.textContent = tr(c.t).replace(/\{name\}/g, G.state.name);
         b.onclick = (e) => { e.stopPropagation(); st.sel = i; this._pickChoice(); };
         box.appendChild(b);
       });
