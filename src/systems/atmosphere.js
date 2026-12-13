@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { G } from '../core/game.js';
 import { lightAt, effectiveWeather, period } from '../core/clock.js';
 
-const WEATHER_TINT = { sunny: [255, 248, 232, 0.06], cloudy: [200, 208, 226, 0.16], rain: [150, 168, 205, 0.28], storm: [105, 115, 160, 0.42], fog: [205, 212, 222, 0.2] };
+const WEATHER_TINT = { sunny: [255, 255, 255, 0], cloudy: [214, 220, 232, 0.1], rain: [178, 192, 218, 0.18], storm: [140, 150, 190, 0.28], fog: [214, 218, 226, 0.12] };
 
 export class Atmosphere {
   constructor(scene, R, mapId) {
@@ -79,7 +79,7 @@ export class Atmosphere {
     const wt = WEATHER_TINT[w] || WEATHER_TINT.sunny;
     color = color.map((c, i) => Math.round(c * (1 - wt[3]) + wt[i] * wt[3] * (c / 255)));
     if (this.indoor) { color = color.map((c) => Math.round(c * 0.55 + 255 * 0.45 * (1 - dark * 0.4))); dark *= 0.6; }
-    dark = Math.min(0.9, dark + wt[3] * 0.4);
+    dark = Math.min(0.7, dark + wt[3] * 0.2);
     if (this.flash > 0) { this.flash -= dt / 1000; color = [255, 255, 255]; }
     if (w === 'storm' && !this.indoor) {
       this.flashT -= dt / 1000;
@@ -102,15 +102,15 @@ export class Atmosphere {
           const l = g.getData('l');
           if (l.needsFlag && !S.flags[l.needsFlag]) continue;
           if (l.x + l.r < v.x || l.x - l.r > v.right || l.y + l.r < v.y || l.y - l.r > v.bottom) continue;
-          this.eraser.setScale(l.r * 2.4 / 64).setAlpha(Math.min(1, dark * 1.2));
+          this.eraser.setScale(l.r * 2.2 / 64).setAlpha(Math.min(0.85, dark));
           rt.batchDraw(this.eraser, l.x, l.y);
         }
-        if (this.playerLight) { this.eraser.setScale(90 / 64).setAlpha(dark * 0.7); rt.batchDraw(this.eraser, this.playerLight.x, this.playerLight.y - 10); }
+        if (this.playerLight) { this.eraser.setScale(80 / 64).setAlpha(dark * 0.5); rt.batchDraw(this.eraser, this.playerLight.x, this.playerLight.y - 10); }
         rt.endDraw(true);
         void lit;
       }
     }
-    const ga = Math.max(0, (dark - 0.15) * 0.55);
+    const ga = Math.max(0, (dark - 0.15) * 0.4);
     for (const g of this.glows) { const l = g.getData('l'); g.setAlpha(l.needsFlag && !S.flags[l.needsFlag] ? 0 : ga * (l.window ? 0.8 : 1) * (0.92 + Math.sin(sc.time.now / 300 + l.x) * 0.08)); }
   }
 }

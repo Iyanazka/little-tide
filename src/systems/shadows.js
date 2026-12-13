@@ -5,7 +5,7 @@ import { G } from '../core/game.js';
 import { effectiveWeather, period } from '../core/clock.js';
 import { OBJ } from '../art/objects.js';
 
-const STRENGTH = { sunny: 0.3, cloudy: 0.12, rain: 0.06, storm: 0.04, fog: 0.05 };
+const STRENGTH = { sunny: 0.2, cloudy: 0.08, rain: 0.03, storm: 0.02, fog: 0.03 };
 
 export class Shadows {
   constructor(scene, sprites) {
@@ -32,9 +32,10 @@ export class Shadows {
     // sun travels from east (morning) to west (evening): angle and length change through the day
     const t = Phaser.Math.Clamp((m - 360) / 840, 0, 1);
     const angle = -55 + t * 110;                 // degrees, shadow leans away from the sun
-    const len = 0.32 + Math.abs(t - 0.5) * 0.7;  // long at dawn/dusk, short at noon
-    let a = day ? (STRENGTH[w] ?? 0.2) * (0.6 + Math.abs(t - 0.5) * 0.8) : (period(S.time.min) === 'night' && (w === 'sunny' || w === 'cloudy') ? 0.07 : 0);
+    const len = 0.3 + Math.abs(t - 0.5) * 0.5;  // long at dawn/dusk, short at noon
+    let a = day ? (STRENGTH[w] ?? 0.2) * (0.75 + Math.abs(t - 0.5) * 0.4) : (period(S.time.min) === 'night' && (w === 'sunny' || w === 'cloudy') ? 0.04 : 0);
     if (m > 1140 && m <= 1200) a *= (1200 - m) / 60;
+    if (m >= 360 && m < 420) a *= (m - 360) / 60;
     const v = this.scene.cameras.main.worldView;
     for (const e of this.list) {
       const s = e.src;
