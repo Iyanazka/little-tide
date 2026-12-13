@@ -1,0 +1,8 @@
+{
+  "appId": "com.littletide.game",
+  "appName": "Little Tide",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#1b1f2e"
+  }
+}

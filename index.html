@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1f2e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Little Tide</title>
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div id="app">
+    <div id="game"></div>
+    <div id="ui">
+      <div id="title-screen" class="hidden"></div>
+      <div id="hud" class="hidden"></div>
+      <div id="touch" class="hidden">
+        <div id="joy"><div id="joy-knob"></div></div>
+        <div id="tbtns">
+          <button id="t-bag" class="tbtn small" aria-label="Inventory"></button>
+          <button id="t-act" class="tbtn" aria-label="Interact">Talk</button>
+          <button id="t-fish" class="tbtn big" aria-label="Fish">Fish</button>
+        </div>
+      </div>
+      <div id="prompt" class="hidden"></div>
+      <div id="dialog" class="hidden"></div>
+      <div id="panel-root"></div>
+      <div id="toasts"></div>
+      <div id="banner" class="hidden"></div>
+      <div id="fade"></div>
+    </div>
+    <div id="boot">
+      <div class="boot-title">LITTLE TIDE</div>
+      <div class="boot-sub">Painting the sea...</div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
