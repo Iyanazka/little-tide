@@ -54,7 +54,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; }
 .title-foot { position: fixed; bottom: .6em; left: 0; right: 0; text-align: center; color: #c8d8f0; opacity: .7; font-size: .75em; }
 
 .newgame { padding: 1em 1.4em; width: min(560px, 94vw); display: flex; gap: 1.2em; align-items: stretch; flex-wrap: wrap; }
-.newgame .preview { width: 128px; height: 192px; image-rendering: pixelated; background: radial-gradient(#d8f0ff, #9ac8e8); border: 3px solid var(--wood2); }
+.newgame .preview, .appear .preview { width: 120px; height: 156px; image-rendering: pixelated; background: radial-gradient(#d8f0ff, #9ac8e8); border: 3px solid var(--wood2); }
 .newgame .opts { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: .45em; }
 .newgame input { font-family: inherit; font-size: 1.1em; padding: .3em .5em; border: 3px solid var(--wood2); background: var(--paper3); width: 100%; color: var(--ink); }
 .optrow { display: flex; align-items: center; justify-content: space-between; gap: .5em; }

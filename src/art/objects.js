@@ -558,11 +558,14 @@ function building(p, b, r, o = {}) {
     for (let y = wallTop; y < wallBot; y += 4) { p.hline(6, y, W - 12, wd[3]); p.hline(6, y + 3, W - 12, wd[1]); p.ellipse(6, y + 2, 2, 2, wd[3]); p.ellipse(W - 7, y + 2, 2, 2, wd[1]); }
   } else {
     p.rect(6, wallTop, W - 12, wallBot - wallTop, wl[2]);
-    for (let y = wallTop + 3; y < wallBot; y += 5) p.hline(6, y, W - 12, wl[1]);
+    // clapboard siding: each board lit on top, shaded underneath, with grain flecks
+    for (let y = wallTop; y < wallBot; y += 4) { p.hline(6, y, W - 12, wl[3]); p.hline(6, y + 3, W - 12, wl[1]); for (let x = 8; x < W - 8; x += 5) if (r() < 0.3) p.hline(x, y + 1 + ((r() * 2) | 0), 2, mix(wl[2], wl[1], 0.5)); }
+    // soft shadow under the eave
+    p.rect(6, wallTop, W - 12, 3, shade(wallC, -0.28));
     p.vline(6, wallTop, wallBot - wallTop, wl[3]); p.vline(W - 7, wallTop, wallBot - wallTop, wl[0]);
     p.rect(6, wallTop, 3, wallBot - wallTop, shade(wallC, -0.15)); p.rect(W - 9, wallTop, 3, wallBot - wallTop, shade(wallC, -0.15));
   }
-  p.rect(4, wallBot - 2, W - 8, 3, ramp(b.stone)[1]);
+  { const st = ramp(b.stone); p.rect(4, wallBot - 3, W - 8, 4, st[1]); for (let x = 4; x < W - 6; x += 6) { p.rect(x + 1, wallBot - 3, 5, 2, st[2]); p.hline(x + 1, wallBot - 3, 4, st[3]); } p.hline(4, wallBot + 1, W - 8, st[0]); }
   // roof
   if (style === 'hut') {
     const sr = ramp('#d9b46a');
@@ -576,9 +579,11 @@ function building(p, b, r, o = {}) {
       const t = (y - top) / (eave - top);
       const inset = Math.round((1 - t) * 6);
       const row = Math.floor((y - top) / 4);
-      const c = y === top ? rf[4] : (y - top) % 4 === 3 ? rf[1] : t < 0.3 ? rf[3] : rf[2];
+      const c = y === top ? rf[4] : (y - top) % 4 === 3 ? rf[0] : (y - top) % 4 === 0 ? rf[3] : t < 0.3 ? rf[3] : rf[2];
       p.rect(2 + inset, y, W - 4 - inset * 2, 1, c);
-      if ((y - top) % 4 === 3) for (let x = 2 + inset + (row % 2) * 4; x < W - 2 - inset; x += 8) p.vline(x, y - 3, 3, rf[1]);
+      // light falls from the upper-left: left side of the roof brighter, right side darker
+      if ((y - top) % 4 !== 3) { p.rect(2 + inset, y, 4, 1, (y - top) % 4 === 0 ? rf[4] : rf[3]); p.rect(W - 6 - inset, y, 4, 1, rf[1]); }
+      if ((y - top) % 4 === 3) for (let x = 2 + inset + (row % 2) * 4; x < W - 2 - inset; x += 8) { p.vline(x, y - 3, 3, rf[1]); p.px(x + 1, y - 3, rf[4]); if (r() < 0.15) p.px(x + 3, y - 2, mix(rf[2], '#6a8a4a', 0.5)); }
     }
   }
   p.rect(2, eave + 1, W - 4, 2, shade(roofC, -0.55));
@@ -591,12 +596,18 @@ function building(p, b, r, o = {}) {
   const dx = Math.floor(W / 2) - 6;
   p.rect(dx - 1, 56, 14, 21, shade(b.wood, -0.4));
   p.rect(dx, 57, 12, 20, ramp(o.door || '#7a4a2e')[2]); p.vline(dx + 6, 57, 20, ramp(o.door || '#7a4a2e')[1]);
-  p.rect(dx, 57, 12, 2, ramp(o.door || '#7a4a2e')[3]); p.px(dx + 9, 67, '#f0d060');
+  { const dr = ramp(o.door || '#7a4a2e'); p.rect(dx, 57, 12, 2, dr[3]);
+    p.rect(dx + 1, 60, 4, 6, dr[1]); p.rect(dx + 7, 60, 4, 6, dr[1]); p.rect(dx + 1, 68, 4, 7, dr[1]); p.rect(dx + 7, 68, 4, 7, dr[1]);
+    p.hline(dx + 1, 60, 4, dr[3]); p.hline(dx + 7, 60, 4, dr[3]); p.hline(dx + 1, 68, 4, dr[3]); p.hline(dx + 7, 68, 4, dr[3]);
+    p.px(dx + 9, 67, '#f0d060'); p.px(dx + 9, 66, '#fff0a0'); p.rect(dx - 2, 76, 16, 2, shade(b.stone, -0.1)); }
   // windows
   for (const wx of [14, W - 28]) {
     p.rect(wx - 1, 51, 16, 13, shade(b.wood, -0.3));
     p.rect(wx, 52, 14, 11, '#8ec8e8'); p.rect(wx, 52, 14, 4, '#c8ecff');
-    p.vline(wx + 7, 52, 11, '#f4efe6'); p.hline(wx, 57, 14, '#f4efe6'); p.px(wx + 2, 53, '#ffffff');
+    p.line(wx + 1, 62, wx + 6, 53, '#e4f6ff'); p.line(wx + 3, 62, wx + 8, 53, '#d8f0ff');
+    p.rect(wx, 52, 3, 11, '#e8a8a0'); p.rect(wx + 11, 52, 3, 11, '#e8a8a0'); p.vline(wx + 2, 52, 11, '#c88880'); p.vline(wx + 11, 52, 11, '#c88880');
+    p.vline(wx + 7, 52, 11, '#f4efe6'); p.hline(wx, 57, 14, '#f4efe6'); p.px(wx + 4, 53, '#ffffff');
+    p.hline(wx - 1, 51, 16, shade(b.wood, 0.1));
     if (style !== 'stone') { p.rect(wx - 1, 64, 16, 3, '#8a5a3a'); for (let i = 0; i < 6; i++) p.px(wx + 1 + i * 2, 63, b.flowers[i % b.flowers.length]); }
   }
   if (style === 'shop' || style === 'office') {
@@ -765,12 +776,20 @@ export function buildObjectTextures(scene, mapId, season, types) {
 // Light texture: soft radial gradient
 export function buildLightTexture(scene) {
   if (scene.textures.exists('light')) return;
-  const s = 128;
+  // Pixel-art light: soft core with stepped (posterized) rings and dithered edges
+  const s = 64;
   const [c, g] = makeCanvas(s, s);
-  const grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.45, 'rgba(255,255,255,0.55)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  const img = g.createImageData(s, s);
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const d = Math.hypot(x + 0.5 - s / 2, y + 0.5 - s / 2) / (s / 2);
+    let a = Math.max(0, 1 - d); a = a * a * (3 - 2 * a);
+    const th = bayer[(y & 3) * 4 + (x & 3)] / 16;
+    const q = Math.floor(a * 5 + th * 0.9) / 5;
+    const i = (y * s + x) * 4;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(Math.min(1, q) * 255);
+  }
+  g.putImageData(img, 0, 0);
   scene.textures.addCanvas('light', c);
+  scene.textures.get('light').setFilter(1);
 }

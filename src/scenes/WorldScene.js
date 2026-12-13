@@ -20,6 +20,7 @@ import { talkTarget, deliverTarget, completeTalk, offerFor, startQuest, currentO
 import { Panels } from '../ui/panels.js';
 import { Hotbar } from '../ui/hotbar.js';
 import { Life } from '../systems/life.js';
+import { Shadows } from '../systems/shadows.js';
 
 const DIRS = ['down', 'left', 'right', 'up'];
 const DV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -72,6 +73,10 @@ export class WorldScene extends Phaser.Scene {
     this.fishing = new FishingController(this);
     this.spawnCritters();
     this.life = new Life(this);
+    this.shadows = new Shadows(this, this.R.sprites);
+    this.shadows.add(this.player, true);
+    for (const n of Object.values(this.npcs.npcs)) this.shadows.add(n.spr, true);
+    this.npcs.onSpawn = (spr) => this.shadows.add(spr, true);
     this.foliage = {};
     for (const sp of this.R.sprites) { const t = sp.obData.type; if (t === 'tallgrass' || t === 'flowers' || t === 'reeds') this.foliage[sp.obData.x + ',' + sp.obData.y] = sp; }
     this.period = period(S.time.min);
@@ -157,6 +162,7 @@ export class WorldScene extends Phaser.Scene {
     this.updateHomeFish(dt);
     this.updateCritters(blocking ? 0 : dt);
     this.life.update(dt);
+    this.shadows.update();
     this.areaT -= dt;
     if (this.areaT <= 0) { this.areaT = 400; this.updateArea(); }
   }
@@ -452,7 +458,7 @@ export class WorldScene extends Phaser.Scene {
   }
   celebrate() {
     const v = this.cameras.main.worldView;
-    const e = this.add.particles(0, 0, 'light', { x: { min: v.x, max: v.right }, y: v.bottom + 10, lifespan: 9000, speedY: { min: -25, max: -12 }, speedX: { min: -6, max: 6 }, scale: { start: 0.08, end: 0.04 }, alpha: { start: 0.9, end: 0 }, tint: [0xffd27a, 0xffa04a, 0xfff2c0], blendMode: 'ADD', frequency: 180, quantity: 2 }).setDepth(9050);
+    const e = this.add.particles(0, 0, 'light', { x: { min: v.x, max: v.right }, y: v.bottom + 10, lifespan: 9000, speedY: { min: -25, max: -12 }, speedX: { min: -6, max: 6 }, scale: { start: 0.16, end: 0.08 }, alpha: { start: 0.9, end: 0 }, tint: [0xffd27a, 0xffa04a, 0xfff2c0], blendMode: 'ADD', frequency: 180, quantity: 2 }).setDepth(9050);
     this.time.delayedCall(30000, () => e.stop());
   }
   async secretInteract(it) {

@@ -30,7 +30,7 @@ export class FishingController {
     const p = this.scene.player, d = this.scene.facing;
     const fr = this.state === 'charge' ? 6 : 7;
     const [hx, hy] = HAND[d][fr];
-    const ox = p.x - 10 + hx, oy = p.y - 32 + hy;
+    const ox = p.x - 10 + hx, oy = p.y - 26 + hy;
     const tips = { down: [0.4, 0.8], up: [-0.3, -1], left: [-0.95, -0.45], right: [0.95, -0.45] };
     const wind = { down: [0.4, -1], up: [-0.45, -0.8], left: [0.7, -0.8], right: [-0.7, -0.8] };
     const L = gear().rod.len || 14;
@@ -42,7 +42,7 @@ export class FishingController {
     const sc = this.scene, p = sc.player, d = sc.facing;
     if (!p || G.ui.blocking() && !G.ui.dlg) return;
     const bob = (p.anims?.currentFrame?.index || 0) % 2 ? 1 : 0;
-    const H = { down: [6, -11, 12, -26], up: [-6, -13, -10, -30], left: [-4, -12, 7, -27], right: [4, -12, -7, -27] }[d];
+    const H = { down: [6, -8, 12, -22], up: [-6, -10, -10, -25], left: [-4, -9, 7, -23], right: [4, -9, -7, -23] }[d];
     const hand = [Math.round(p.x + H[0]), Math.round(p.y + H[1] + bob)], tip = [Math.round(p.x + H[2]), Math.round(p.y + H[3] + bob)];
     this.g.setDepth(d === 'up' ? p.depth + 1 : p.depth - (d === 'down' ? -1 : 1));
     drawRodWorld(this.g, gear().rod, hand, tip, sc.time.now);
@@ -64,7 +64,7 @@ export class FishingController {
       this.power += this.pdir * d * 1.1;
       if (this.power >= 1) { this.power = 1; this.pdir = -1; }
       if (this.power <= 0) { this.power = 0; this.pdir = 1; }
-      const p = sc.player, bx = p.x - 12, by = p.y - 42;
+      const p = sc.player, bx = p.x - 12, by = p.y - 36;
       this.ui.fillStyle(0x22192c, 1).fillRect(bx - 1, by - 1, 26, 6);
       this.ui.fillStyle(0xf7e8c8, 1).fillRect(bx, by, 24, 4);
       const c = this.power > 0.85 ? 0x5ab04a : this.power > 0.5 ? 0xf0c040 : 0xe07a4a;
@@ -108,7 +108,7 @@ export class FishingController {
         if (G.settings.shake) sc.cameras.main.shake(120, 0.002);
       }
     } else if (this.state === 'bite') {
-      this.mark.setPosition(sc.player.x, sc.player.y - 42 + Math.sin(sc.time.now / 50));
+      this.mark.setPosition(sc.player.x, sc.player.y - 36 + Math.sin(sc.time.now / 50));
       this.biteT -= dt;
       if (Input.justPressed('fish') || Input.justPressed('interact')) { Input.consume('fish'); Input.consume('interact'); this.hook(); }
       else if (this.biteT <= 0) { this.mark.setVisible(false); this.reelIn('Too slow! The fish stole your bait.'); }
@@ -182,7 +182,7 @@ export class FishingController {
     G.audio.sfx('splash');
     this.clear();
     sc.tweens.add({ targets: f, x: sc.player.x, duration: 450, ease: 'Linear' });
-    sc.tweens.add({ targets: f, y: sc.player.y - 48, duration: 220, ease: 'Quad.easeOut', yoyo: false, onComplete: () => sc.tweens.add({ targets: f, y: sc.player.y - 34, duration: 230, ease: 'Quad.easeIn' }) });
+    sc.tweens.add({ targets: f, y: sc.player.y - 42, duration: 220, ease: 'Quad.easeOut', yoyo: false, onComplete: () => sc.tweens.add({ targets: f, y: sc.player.y - 28, duration: 230, ease: 'Quad.easeIn' }) });
     await new Promise((r) => sc.time.delayedCall(480, r));
     G.audio.sfx('catch');
     sc.player.setFrame(sc.dirRow() * 10 + 6);

@@ -141,7 +141,7 @@ export class Life {
     let ra = 0;
     if (fair && m > 380 && m < 520) ra = Math.sin((m - 380) / 140 * Math.PI) * 0.5;
     if (fair && m > 990 && m < 1150) ra = Math.sin((m - 990) / 160 * Math.PI) * 0.45;
-    this.rays.setPosition(v.x - 20, v.y - 20).setSize(v.width + 40, v.height + 40).setAlpha(ra);
+    this.rays.setVisible(false); void ra;
     this.rays.tilePositionX = v.x * 0.2;
   }
 }

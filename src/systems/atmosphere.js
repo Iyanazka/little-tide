@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { G } from '../core/game.js';
 import { lightAt, effectiveWeather, period } from '../core/clock.js';
 
-const WEATHER_TINT = { sunny: [255, 255, 255, 0], cloudy: [215, 220, 235, 0.08], rain: [170, 185, 215, 0.18], storm: [130, 140, 180, 0.3], fog: [210, 215, 225, 0.1] };
+const WEATHER_TINT = { sunny: [255, 248, 232, 0.06], cloudy: [200, 208, 226, 0.16], rain: [150, 168, 205, 0.28], storm: [105, 115, 160, 0.42], fog: [205, 212, 222, 0.2] };
 
 export class Atmosphere {
   constructor(scene, R, mapId) {
@@ -12,7 +12,7 @@ export class Atmosphere {
     this.W = W; this.H = H;
     this.rt = scene.add.renderTexture(0, 0, W, H).setOrigin(0).setDepth(9000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.eraser = scene.make.image({ key: 'light', add: false }).setOrigin(0.5);
-    this.glows = R.lights.map((l) => scene.add.image(l.x, l.y, 'light').setBlendMode(Phaser.BlendModes.ADD).setTint(l.color).setDepth(9001).setScale(l.r * 2 / 128).setAlpha(0).setData('l', l));
+    this.glows = R.lights.map((l) => scene.add.image(l.x, l.y, 'light').setBlendMode(Phaser.BlendModes.ADD).setTint(l.color).setDepth(9001).setScale(l.r * 2 / 64).setAlpha(0).setData('l', l));
     this.extraLights = [];
     this.weather = null;
     this.fx = [];
@@ -20,7 +20,7 @@ export class Atmosphere {
     this.indoor = mapId === 'home';
   }
   addLight(l) {
-    const img = this.scene.add.image(l.x, l.y, 'light').setBlendMode(Phaser.BlendModes.ADD).setTint(l.color).setDepth(9001).setScale(l.r * 2 / 128).setAlpha(0).setData('l', l);
+    const img = this.scene.add.image(l.x, l.y, 'light').setBlendMode(Phaser.BlendModes.ADD).setTint(l.color).setDepth(9001).setScale(l.r * 2 / 64).setAlpha(0).setData('l', l);
     this.glows.push(img);
     return img;
   }
@@ -102,10 +102,10 @@ export class Atmosphere {
           const l = g.getData('l');
           if (l.needsFlag && !S.flags[l.needsFlag]) continue;
           if (l.x + l.r < v.x || l.x - l.r > v.right || l.y + l.r < v.y || l.y - l.r > v.bottom) continue;
-          this.eraser.setScale(l.r * 2.4 / 128).setAlpha(Math.min(1, dark * 1.2));
+          this.eraser.setScale(l.r * 2.4 / 64).setAlpha(Math.min(1, dark * 1.2));
           rt.batchDraw(this.eraser, l.x, l.y);
         }
-        if (this.playerLight) { this.eraser.setScale(90 / 128).setAlpha(dark * 0.7); rt.batchDraw(this.eraser, this.playerLight.x, this.playerLight.y - 10); }
+        if (this.playerLight) { this.eraser.setScale(90 / 64).setAlpha(dark * 0.7); rt.batchDraw(this.eraser, this.playerLight.x, this.playerLight.y - 10); }
         rt.endDraw(true);
         void lit;
       }

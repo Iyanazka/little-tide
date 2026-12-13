@@ -17,7 +17,7 @@ export function appearanceEditor(root, app, onChange) {
   const choices = (k, arr) => `<span class="chips">${arr.map((v, i) => `<button class="btn sm ${app[k] === i ? 'blue' : 'ghost'}" data-k="${k}" data-i="${i}">${tr(LABEL[v] || v)}</button>`).join('')}</span>`;
   const render = () => {
     root.innerHTML = `<div class="appear">
-      <div class="appear-prev"><canvas class="preview" width="20" height="32"></canvas>
+      <div class="appear-prev"><canvas class="preview" width="20" height="26"></canvas>
         <div style="display:flex;gap:4px;justify-content:center"><button class="btn sm ghost" data-rot="-1">&lt;</button><button class="btn sm ghost" data-rot="1">&gt;</button></div></div>
       <div class="opts">
         <div class="optrow"><span>${tr('Body')}</span>${choices('gender', PLAYER_GENDER)}</div>
@@ -32,7 +32,7 @@ export function appearanceEditor(root, app, onChange) {
       </div></div>`;
     const cv = root.querySelector('canvas');
     const sheet = characterCanvas(playerLook(app));
-    const paint = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 20, 32); g.drawImage(sheet, frame * 20, dir * 32, 20, 32, 0, 0, 20, 32); };
+    const paint = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, 20, 26); g.drawImage(sheet, frame * 20, dir * 26, 20, 26, 0, 0, 20, 26); };
     clearInterval(anim);
     anim = setInterval(() => { if (!document.body.contains(cv)) return clearInterval(anim); frame = frame >= 5 ? 2 : frame + 1; paint(); }, 170);
     paint();

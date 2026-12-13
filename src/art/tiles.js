@@ -33,22 +33,28 @@ function grass(p, r, base, dark, variant) {
   void dark;
 }
 
+const TAU = Math.PI * 2;
 function drawWater(p, b, frame, kind) {
+  // Tileable water, kept low-contrast so the 16px repeat isn't visible:
+  // a smooth base, gentle tonal swells, thin drifting caustics and tiny "⌒" crests.
   const deep = kind === 'deep';
-  const base = deep ? b.deep : mix(b.water, b.sand, 0.12);
+  const base = deep ? b.deep : mix(b.water, '#bff4ff', 0.18);
   const rm = ramp(base);
-  p.rect(0, 0, 16, 16, rm[2]);
-  // soft vertical variation
-  for (let y = 0; y < 16; y += 4) p.rect(0, y + ((frame + y) % 3 === 0 ? 1 : 0), 16, 1, deep ? rm[1] : rm[3]);
-  // moving wave crests
-  const ph = frame * 2;
-  for (let k = 0; k < 3; k++) {
-    const y = (k * 6 + 2 + (k === 1 ? 1 : 0)) % 16;
-    const x0 = (k * 7 + ph) % 16;
-    for (let i = 0; i < 4; i++) p.px((x0 + i) % 16, y, deep ? rm[3] : rm[4]);
-    p.px((x0 + 1) % 16, (y + 1) % 16, rm[3]);
+  const mid = mix(rm[2], rm[3], 0.45), low = mix(rm[2], rm[1], 0.4);
+  const ph = frame / 8 * TAU;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const u = x / 16 * TAU, v = y / 16 * TAU;
+    const sw = Math.sin(u + Math.sin(v + ph * 0.5) * 0.9) * Math.cos(v - ph * 0.25);
+    let c = sw > 0.55 ? mid : sw < -0.6 ? low : rm[2];
+    const cx = Math.sin(u * 2 + Math.sin(v * 1 + ph) * 1.8) + Math.sin(v * 2 + Math.sin(u * 1 - ph) * 1.8);
+    if (cx > (deep ? 1.85 : 1.7)) c = deep ? mid : mix(rm[3], rm[4], 0.35);
+    p.px(x, y, c);
   }
-  if (!deep && (frame % 2 === 0)) { p.px((5 + frame * 3) % 16, 11, '#ffffff'); p.px((12 + frame) % 16, 4, '#e8fbff'); }
+  const hi = deep ? rm[3] : mix(rm[4], '#ffffff', 0.4);
+  const cx = (5 + frame) % 16, cy = deep ? 11 : 4;
+  p.px(cx, cy, hi); p.px((cx + 1) % 16, cy, hi);
+  p.px((cx + 15) % 16, cy + 1, mid); p.px((cx + 2) % 16, cy + 1, mid);
+  if (!deep && (frame === 2 || frame === 6)) p.px((12 + frame) % 16, 12, '#ffffff');
 }
 
 function drawFalls(p, b, frame) {
@@ -90,20 +96,30 @@ export function drawTile(p, idx, b, r, frame = 0) {
       const rm = R(idx === T.PATH ? b.path : b.path2);
       p.rect(0, 0, 16, 16, rm[2]);
       if (b === null) break;
-      // cobbles
-      for (let i = 0; i < 7; i++) {
-        const x = (r() * 13) | 0, y = (r() * 13) | 0, w = 3 + ((r() * 2) | 0);
-        p.rect(x, y, w, 2, rm[3]); p.rect(x, y + 2, w, 1, rm[1]); p.px(x, y, rm[4]);
+      // packed earth with embedded rounded pebbles
+      for (let i = 0; i < 22; i++) p.px(r() * 16, r() * 16, r() < 0.5 ? rm[1] : rm[3]);
+      const stones = [[1, 1, 5, 4], [8, 0, 6, 4], [3, 6, 4, 3], [10, 6, 5, 4], [0, 11, 5, 4], [7, 11, 6, 4]];
+      for (const [x, y, w, h] of stones) {
+        if (r() < 0.25) continue;
+        const sc = R(mix(b.path, b.stone, 0.45));
+        p.rect(x + 1, y, w - 2, h, sc[2]); p.rect(x, y + 1, w, h - 2, sc[2]);
+        p.hline(x + 1, y, w - 2, sc[3]); p.px(x + 1, y + 1, sc[4]);
+        p.hline(x + 1, y + h - 1, w - 2, sc[1]); p.hline(x + 1, y + h, w - 2, rm[1]);
       }
-      for (let i = 0; i < 10; i++) p.px(r() * 16, r() * 16, rm[1]);
       if (b.season === 3) for (let i = 0; i < 8; i++) p.px(r() * 16, r() * 16, '#f2f6fa');
       break;
     }
     case T.SAND: case T.SAND2: {
       const rm = R(b.sand);
-      p.rect(0, 0, 16, 16, rm[2]);
-      for (let i = 0; i < 30; i++) p.px(r() * 16, r() * 16, r() < 0.5 ? rm[1] : rm[3]);
-      if (idx === T.SAND2) { p.px(4 + r() * 8, 4 + r() * 8, '#fff0f0'); p.px(9, 10, rm[0]); p.rect(3, 12, 3, 1, rm[1]); }
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const u = x / 16 * TAU, v = y / 16 * TAU;
+        const n = Math.sin(u + Math.cos(v) * 0.8) + Math.cos(v * 2 + Math.sin(u) * 0.6) * 0.6;
+        p.px(x, y, n > 0.9 ? rm[3] : n < -0.9 ? mix(rm[2], rm[1], 0.5) : rm[2]);
+      }
+      // wind ripples
+      for (const y0 of [4, 11]) for (let x = 0; x < 16; x++) if (Math.sin(x / 16 * TAU * 2 + y0) > 0.3) p.px(x, y0 + Math.round(Math.sin(x / 16 * TAU) * 1), rm[1]);
+      for (let i = 0; i < 14; i++) { const x = r() * 16, y = r() * 16; p.px(x, y, r() < 0.5 ? rm[4] : rm[1]); }
+      if (idx === T.SAND2) { const x = 3 + r() * 9, y = 3 + r() * 9; p.px(x, y, '#fff0f0'); p.px(x + 1, y, '#f2c8c0'); p.px(x, y + 1, '#e8b8b0'); p.px(x + 5, y + 3, '#8a8a8a'); p.px(x + 6, y + 3, '#b0b0b0'); }
       break;
     }
     case T.STONE: {

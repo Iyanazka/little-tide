@@ -40,7 +40,8 @@ export class NpcController {
       const x = spot[0] * 16 + 8, y = spot[1] * 16 + 14;
       const spr = sc.add.sprite(x, y, 'npc_' + id, 0).setOrigin(0.5, 1).setDepth(y);
       spr.play({ key: `npc_${id}_idle_down`, startFrame: Math.floor(Math.random() * 3) });
-      const mark = sc.add.image(x, y - 38, 'icon_exclaim').setDepth(9100).setVisible(false);
+      const mark = sc.add.image(x, y - 32, 'icon_exclaim').setDepth(9100).setVisible(false);
+      this.onSpawn?.(spr);
       if (!instant) { spr.setAlpha(0); sc.tweens.add({ targets: spr, alpha: 1, duration: 600 }); }
       const loc = npcLocation(id);
       const w = NPCS[id].work && loc && loc[1] === NPCS[id].work.spot ? NPCS[id].work : null;
@@ -63,7 +64,7 @@ export class NpcController {
     for (const n of Object.values(this.npcs)) {
       const show = npcHasMarker(n.id) && !n.talking;
       n.mark.setVisible(show);
-      if (show) n.mark.setPosition(n.spr.x, n.spr.y - 40 + Math.sin(sc.time.now / 200) * 2);
+      if (show) n.mark.setPosition(n.spr.x, n.spr.y - 34 + Math.sin(sc.time.now / 200) * 2);
       if (n.work && !n.talking && n.spr.active) { this.doWork(n, dt); continue; }
       if (n.talking || n.moving) continue;
       n.wait -= dt;
@@ -92,7 +93,7 @@ export class NpcController {
       if (n.spr.anims.isPlaying) n.spr.anims.stop();
       n.spr.setFrame(rowI * 10 + 7);
       const dv = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[w.dir];
-      const hand = [x + dv[0] * 7, y - 13 + (dv[1] < 0 ? -4 : 0)], tip = [x + dv[0] * 16 + (dv[1] ? 6 : 0), y - 22 + dv[1] * 6];
+      const hand = [x + dv[0] * 7, y - 10 + (dv[1] < 0 ? -3 : 0)], tip = [x + dv[0] * 16 + (dv[1] ? 6 : 0), y - 19 + dv[1] * 6];
       const bob = [x + dv[0] * 34, y - 4 + dv[1] * 28 + Math.sin(sc.time.now / 400) * 1];
       this.gfx.lineStyle(1, 0x7a4e34, 1).lineBetween(hand[0], hand[1], tip[0], tip[1]);
       this.gfx.lineStyle(1, 0xf4f0e8, 0.7).lineBetween(tip[0], tip[1], bob[0], bob[1]);
